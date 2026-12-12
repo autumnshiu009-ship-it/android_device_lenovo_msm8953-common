@@ -407,6 +407,7 @@ LOCAL_MODULE_TAGS := optional
 LOCAL_MODULE_OWNER := qti
 
 LOCAL_VENDOR_MODULE := true
+LOCAL_CFLAGS += -Wno-deprecated-non-prototype
 
 ifneq ($(filter kona lahaina holi,$(TARGET_BOARD_PLATFORM)),)
 LOCAL_SANITIZE := integer_overflow

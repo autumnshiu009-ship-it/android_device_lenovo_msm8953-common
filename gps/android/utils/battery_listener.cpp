@@ -389,7 +389,9 @@ status_t HidlBatteryListenerImpl::init()
 }
 
 HidlBatteryListenerImpl::HidlBatteryListenerImpl(cb_fn_t cb) :
-        mCb(cb)
+        mStatus(HidlBatteryStatus::UNKNOWN),
+        mCb(cb),
+        mDone(false)
 {
     init();
 }
@@ -399,16 +401,19 @@ HidlBatteryListenerImpl::~HidlBatteryListenerImpl()
 {
     {
         std::lock_guard<std::mutex> _l(mLock);
-        if (mHealth != NULL)
+        if (mHealth != NULL) {
             mHealth->unregisterCallback(this);
             auto r = mHealth->unlinkToDeath(this);
             if (!r.isOk() || r == false) {
                 LOC_LOGe("Transaction error in unregister to HealthHAL death: %s",
                         r.description().c_str());
             }
+        }
     }
     mDone = true;
-    mThread->join();
+    if (mThread != nullptr) {
+        mThread->join();
+    }
 }
 
 void HidlBatteryListenerImpl::serviceDied(uint64_t cookie __unused,
@@ -425,7 +430,9 @@ void HidlBatteryListenerImpl::serviceDied(uint64_t cookie __unused,
     }
     mHealth = NULL;
     mCond.notify_one();
-    mThread->join();
+    if (mThread != nullptr) {
+        mThread->join();
+    }
     std::lock_guard<std::mutex> _l(mLock);
     init();
 }
@@ -455,34 +462,34 @@ Return<void> HidlBatteryListenerImpl::healthInfoChanged_2_1(
 bool batteryPropertiesListenerIsCharging() {
     if (batteryListenerAidl != nullptr) {
         return batteryListenerAidl->isCharging();
-    } else {
+    } else if (batteryListenerHidl != nullptr) {
         return batteryListenerHidl->isCharging();
     }
+    return false;
 }
 
 status_t batteryPropertiesListenerInit(cb_fn_t cb) {
     LOC_LOGd("batteryPropertiesListenerInit entry");
-    auto service_name = std::string() + IHealth::descriptor + "/default";
-    if (AServiceManager_isDeclared(service_name.c_str())) {
-        batteryListenerAidl = ndk::SharedRefBase::make<AidlBatteryListenerImpl>(cb);
-        status_t ret = batteryListenerAidl->init();
-        if (NO_ERROR == ret) {
-            bool isCharging = batteryPropertiesListenerIsCharging();
-            LOC_LOGd("charging status: %s charging", isCharging ? "" : "not");
-            if (isCharging) {
-                cb(isCharging);
-            }
-        }
-        return ret;
-    } else {
-        batteryListenerHidl = new HidlBatteryListenerImpl(cb);
-        bool isCharging = batteryPropertiesListenerIsCharging();
-        LOC_LOGd("charging status: %s charging", isCharging ? "" : "not");
-        if (isCharging) {
-            cb(isCharging);
-        }
-        return NO_ERROR;
+    // TB8703F / Android 15 bring-up: always use the HIDL health HAL.
+    //
+    // The AIDL path calls AServiceManager_isDeclared()/AServiceManager_getService(),
+    // which initializes libbinder's ProcessState with /dev/binder. The GNSS HAL
+    // also links liblbs_core -> libperipheral_client for the modem power vote;
+    // its pm_register_connect() initializes ProcessState with /dev/vndbinder.
+    // libbinder cannot mix binder domains in one process, so the first
+    // modemPowerVote() from Loc_hal_worker aborted with:
+    //   "ProcessState was already initialized with /dev/binder,
+    //    can't initialize with /dev/vndbinder."
+    // health-hal-2-1 is running on this device and hwbinder is a separate
+    // domain, so the HIDL listener provides the same charging-status
+    // notifications without touching libbinder.
+    batteryListenerHidl = new HidlBatteryListenerImpl(cb);
+    bool isCharging = batteryPropertiesListenerIsCharging();
+    LOC_LOGd("charging status: %s charging", isCharging ? "" : "not");
+    if (isCharging) {
+        cb(isCharging);
     }
+    return NO_ERROR;
 }
 } // namespace android
 

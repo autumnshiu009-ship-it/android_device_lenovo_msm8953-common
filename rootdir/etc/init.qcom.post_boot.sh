@@ -35,12 +35,13 @@ function 8953_sched_dcvs_eas()
     echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
     echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
     #set the hispeed_freq
-    echo 1401600 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
-    #default value for hispeed_load is 90, for 8953 and sdm450 it should be 85
-    echo 85 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
+    # build60 B60-08: raise hispeed/input boost for snappier UI. Cost: idle
+    # power/heat +3-8%; revert to 1401600/85/0:1248000/120 if battery matters.
+    echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
+    echo 80 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
 
-    echo "0:1248000" > /sys/module/cpu_boost/parameters/input_boost_freq
-    echo 120 > /sys/module/cpu_boost/parameters/input_boost_ms
+    echo "0:1401600" > /sys/module/cpu_boost/parameters/input_boost_freq
+    echo 200 > /sys/module/cpu_boost/parameters/input_boost_ms
 }
 
 function 8917_sched_dcvs_eas()
@@ -570,12 +571,15 @@ function configure_zram_parameters() {
     fi
 
     # Setup zram options
-    echo zstd > /sys/block/zram0/comp_algorithm
+    # build60 B60-04: lz4 is 3-4x faster than zstd on A53 for swap-in/out;
+    # dedup costs CPU and is disabled. Revert to zstd/1 if physical memory
+    # pressure gets worse (lz4 compresses less).
+    echo lz4 > /sys/block/zram0/comp_algorithm
     echo 0   > /proc/sys/vm/page-cluster
 
     if [ -f /sys/block/zram0/disksize ]; then
         if [ -f /sys/block/zram0/use_dedup ]; then
-            echo 1 > /sys/block/zram0/use_dedup
+            echo 0 > /sys/block/zram0/use_dedup
         fi
         echo "$zRamSizeMB""$diskSizeUnit" > /sys/block/zram0/disksize
 
@@ -602,10 +606,11 @@ function configure_read_ahead_kb_values() {
     # Set 128 for <= 3GB &
     # set 512 for >= 4GB targets.
     if [ $MemTotal -le 3145728 ]; then
-        echo 128 > /sys/block/mmcblk0/bdi/read_ahead_kb
-        echo 128 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
+        # build60 B60-11: 128 -> 256 KB read-ahead for the 3 GB eMMC.
+        echo 256 > /sys/block/mmcblk0/bdi/read_ahead_kb
+        echo 256 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
         for dm in $dmpts; do
-            echo 128 > $dm
+            echo 256 > $dm
         done
     else
         echo 512 > /sys/block/mmcblk0/bdi/read_ahead_kb
@@ -764,16 +769,32 @@ else
                 ;;
             esac
         fi
+
+        # build62 P1-6: fix the QCOM process-reclaim threshold. The build60
+        # code above computes set_almk_ppr_adj from
+        # /sys/module/lowmemorykiller/parameters/adj, which does not exist on
+        # this kernel (CONFIG_ANDROID_LOW_MEMORY_KILLER=n), so adj_series is
+        # empty and the arithmetic yields 6. PPR would then swap out visible
+        # (100), perceptible (200) and service (500) apps; 606 restricts it to
+        # previous (700) / cached (900). Direct write: qti_init_shell already
+        # has open/write on sysfs_process_reclaim but no getattr, so no `[ -f ]`
+        # guard. A/B alternative: disable PPR (echo 0 > enable_process_reclaim).
+        echo 606 > /sys/module/process_reclaim/parameters/min_score_adj
     fi
 
     # Set allocstall_threshold to 0 for all targets.
-    # Set swappiness to 100 for all targets
+    # build60 B60-04: swappiness 80 is kept. build62 P1-5: the watermark_scale_factor,
+    # extra_free_kbytes and dirty_ratio writes were removed:
+    #   - watermark_scale_factor is clamped to 0 by this 4.9 kernel
+    #     (kernel/sysctl.c extra1=extra2=&zero), so the write was a no-op;
+    #   - extra_free_kbytes is overwritten by AMS ProcessList and is now
+    #     controlled by the framework overlay config_extraFreeKbytesAbsolute
+    #     (49152) instead;
+    #   - dirty_ratio/dirty_background_ratio were blocked by SELinux labels and
+    #     have negligible frame-time benefit; the invalid writes are deleted
+    #     rather than adding proc_dirty/proc_dirty_ratio permissions.
     echo 0 > /sys/module/vmpressure/parameters/allocstall_threshold
-    echo 100 > /proc/sys/vm/swappiness
-
-    # Disable wsf for all targets beacause we are using efk.
-    # wsf Range : 1..1000 So set to bare minimum value 1.
-    echo 1 > /proc/sys/vm/watermark_scale_factor
+    echo 80 > /proc/sys/vm/swappiness
 
     configure_zram_parameters
 
@@ -1962,6 +1983,15 @@ case "$target" in
         fi
 
         echo 0 > /proc/sys/kernel/sched_boost
+
+        # build62 P0-1: raise the Adreno 506 idle floor. kgsl_pwrctrl.c:2140
+        # initializes min_pwrlevel to num_pwrlevels-2 (=6, 133 MHz) and the DT
+        # initial-pwrlevel only sets the first active level, after which
+        # _adjust_pwrlevel clamps back to 6. Write the real lower bound here
+        # (4 = 320 MHz). A/B: 5=216, 4=320, 3=400; the QTI perf HAL also maps
+        # this node, so keep reading it during A/B. SELinux: sysfs_kgsl write
+        # is granted in qti_init_shell.te (build62).
+        echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
 
         case "$soc_id" in
             "293" | "304" | "338" | "351")
@@ -5776,3 +5806,8 @@ esac
 misc_link=$(ls -l /dev/block/bootdevice/by-name/misc)
 real_path=${misc_link##*>}
 setprop persist.vendor.mmi.misc_dev_path $real_path
+
+# build69: raise internal mic digital gain (TX1/TX2 VOL_CTL_GAIN) to max.
+# Runs in qti_init_shell domain (SELinux allows sysfs writes there); init
+# cannot write sysfs (neverallow), so post_boot is the right place.
+echo 20 > /sys/kernel/sound_control/mic_gain

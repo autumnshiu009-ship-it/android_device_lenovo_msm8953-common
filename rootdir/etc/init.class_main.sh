@@ -44,7 +44,16 @@ esac
 case "$baseband" in
     "msm" | "csfb" | "svlte2a" | "mdm" | "mdm2" | "sglte" | "sglte2" | "dsda2" | "unknown" | "dsda3" | "sdm" | "sdx" | "sm6")
 
-    start vendor.qcrild
+    # build60 B60-02: the TB-8703F is WiFi-only with no modem. With
+    # persist.radio.multisim.config=none do not start qcrild at all; the
+    # WLAN-only product never creates a Phone/RIL instance.
+    multisim=`getprop persist.radio.multisim.config`
+    if [ "$multisim" != "none" ]; then
+        start vendor.qcrild
+    else
+        stop vendor.qcrild
+        stop vendor.qcrild2
+    fi
 
     case "$baseband" in
         "svlte2a" | "csfb")

@@ -36,7 +36,6 @@ extern "C" {
 
     int launchPowerPolicyClient() {
         ALOGD("%s: power policy launcher called", __func__);
-        ABinderProcess_setThreadPoolMaxThreadCount(0);
         std::shared_ptr<PowerPolicyClient> powerPolicyClient =
                 ::ndk::SharedRefBase::make<PowerPolicyClient>();
         ALOGD("%s:Instantiating power policy client from launcher", __func__);

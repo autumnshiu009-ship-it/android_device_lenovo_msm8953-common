@@ -29,4 +29,10 @@
     -->
     <integer name="config_vibration_supported_intensity_levels">2</integer>
 
+    <!-- P8: hide Smooth Display toggle on this single-mode 90Hz panel.
+         Turning Smooth Display off caps peak refresh rate to 60Hz, which
+         SurfaceFlinger rounds down to 45Hz (90/2) on a 90Hz-only panel.
+         Re-enable only if true 60/90Hz dual-mode switching is implemented. -->
+    <bool name="config_show_smooth_display">false</bool>
+
 </resources>

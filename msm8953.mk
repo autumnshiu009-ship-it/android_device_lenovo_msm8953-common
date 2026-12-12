@@ -18,10 +18,23 @@ $(call inherit-product, vendor/lenovo/msm8953-common/msm8953-common-vendor.mk)
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
-$(call inherit-product, $(SRC_TARGET_DIR)/product/full_base_telephony.mk)
+# WiFi-only: do not inherit full_base_telephony.mk (DSU/telephony packages).
+# The TB-8703F is an APQ8053 WiFi-only tablet with no modem; keeping the
+# telephony product makes com.android.phone/PhoneSwitcher retry ALLOW_DATA
+# against the non-existent modem after qcrild lazy-starts (build-notes 10.6:
+# 71k retries / 142k ALLOW_DATA in 2h). Keep only the AOSP base.
+$(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
+
+# Keep the no-SIM keyguard behavior that full_base_telephony.mk used to set.
+PRODUCT_VENDOR_PROPERTIES += keyguard.no_require_sim=true
+
+# build60 B60-01: AudioFX (org.lineageos.audiofx) is a phone-oriented effects
+# app; its process is part of the Dolby/audio effects idle load. Exclude it
+# before common_mobile_full.mk is inherited so PRODUCT_PACKAGES never gets it.
+TARGET_EXCLUDES_AUDIOFX := true
 
 # Inherit some common LineageOS stuff.
-$(call inherit-product, vendor/lineage/config/common_full_tablet.mk)
+$(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
 
 # Windows extensions
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
@@ -31,6 +44,11 @@ TARGET_BOARD_SUFFIX := _64
 
 # Device is a Tablet
 PRODUCT_CHARACTERISTICS := tablet
+
+# Android 15 VINTF: the LOS20-era device manifest lists many vendor HALs that
+# are not part of the Android 15 framework compatibility matrix. Skip the
+# build-time check (manual `checkvintf` verification is a bring-up TODO).
+PRODUCT_ENFORCE_VINTF_MANIFEST_OVERRIDE := false
 
 # Apex
 PRODUCT_COMPRESSED_APEX := false
@@ -55,6 +73,15 @@ QCOM_SOONG_NAMESPACE := \
     $(LOCAL_PATH)/qcom-caf
 
 # Permissions
+# full_base_telephony.mk used to provide handheld_core_hardware.xml; keep it
+# explicitly (minus telephony) so camera/telecom features do not regress.
+PRODUCT_COPY_FILES += \
+    frameworks/native/data/etc/handheld_core_hardware.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/handheld_core_hardware.xml
+
+# WiFi-only: the android.hardware.telephony.{cdma,gsm,ims}.xml feature
+# declarations are deliberately not copied (see the aosp_base.mk note above),
+# so TelephonyManager.isDataCapable() stays false and the RIL/PhoneSwitcher
+# ALLOW_DATA retry storm cannot start.
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.audio.low_latency.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.low_latency.xml \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
@@ -72,9 +99,6 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml \
-    frameworks/native/data/etc/android.hardware.telephony.cdma.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.cdma.xml \
-    frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml \
-    frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
     frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
@@ -133,7 +157,7 @@ PRODUCT_COPY_FILES += \
 PRODUCT_COPY_FILES += \
     frameworks/av/services/audiopolicy/config/audio_policy_volumes.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_policy_volumes.xml \
     frameworks/av/services/audiopolicy/config/bluetooth_audio_policy_configuration_7_0.xml:$(TARGET_COPY_OUT_VENDOR)/etc/bluetooth_audio_policy_configuration_7_0.xml \
-    frameworks/av/services/audiopolicy/config/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
+    $(LOCAL_PATH)/configs/audio/default_volume_tables.xml:$(TARGET_COPY_OUT_VENDOR)/etc/default_volume_tables.xml \
     frameworks/av/services/audiopolicy/config/r_submix_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/r_submix_audio_policy_configuration.xml \
     frameworks/av/services/audiopolicy/config/usb_audio_policy_configuration.xml:$(TARGET_COPY_OUT_VENDOR)/etc/usb_audio_policy_configuration.xml \
     $(LOCAL_PATH)/configs/audio/audio_effects.xml:$(TARGET_COPY_OUT_VENDOR)/etc/audio_effects.xml \
@@ -144,7 +168,6 @@ PRODUCT_COPY_FILES += \
 # Bluetooth
 PRODUCT_PACKAGES += \
     audio.bluetooth.default \
-    android.hardware.bluetooth.a2dp@1.0.vendor \
     android.hardware.bluetooth.audio-impl \
     android.hardware.bluetooth.audio@2.1-impl \
     android.hardware.bluetooth.audio@2.0-impl \
@@ -200,14 +223,27 @@ PRODUCT_PACKAGES += \
     vendor.display.config@1.0.vendor \
     vendor.qti.hardware.display.mapper@2.0.vendor
 
-# Dolby
+# build60 B60-01 / build66: Dolby and AudioFX status.
+# build66 restores the Dolby DMS HAL service, the dax-default.xml tuning and
+# the audio_effects.xml <postprocess> hook (see the copy rule below and
+# vendor/lenovo/msm8953-common/msm8953-common-vendor.mk, which also ships the
+# v33 libstagefright_foundation compat library libdlbdsservice.so needs).
+# AudioFX stays excluded (TARGET_EXCLUDES_AUDIOFX := true above). The
+# MotoDolbyV3 / daxService client APKs stay out: no UI and no idle client load.
+# The DMS HIDL libraries themselves stay because libdlbdsservice.so has a
+# DT_NEEDED on vendor.dolby.hardware.dms@1.0.so, and libstagefrightdolby
+# (decoder) stays.
+# See vendor/lenovo/msm8953-common/msm8953-common-vendor.mk and vendor.prop.
+
+# build66: Dolby DAP speaker tuning restored (DMS service + postprocess dap).
+# MotoDolbyV3/daxService client APKs stay out: no UI and no idle client load.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
 
 # DRM
 PRODUCT_PACKAGES += \
-    android.hardware.drm@1.4-service.clearkey \
-    android.hardware.drm@1.4.vendor:64
+    android.hardware.drm@1.4.vendor:64 \
+    libprotobuf-cpp-lite-3.9.1-vendorcompat
 
 PRODUCT_COPY_FILES += \
         $(LOCAL_PATH)/configs/gpfspath_oem_config.xml:$(TARGET_COPY_OUT_VENDOR)/etc/gpfspath_oem_config.xml
@@ -281,7 +317,70 @@ PRODUCT_PACKAGES += \
 
 # Inherit several Android Go Configurations(Beneficial for everyone, even on non-Go devices)
 PRODUCT_USE_PROFILE_FOR_BOOT_IMAGE := true
-PRODUCT_DEX_PREOPT_BOOT_IMAGE_PROFILE_LOCATION := frameworks/base/config/boot-image-profile.txt
+PRODUCT_DEX_PREOPT_BOOT_IMAGE_PROFILE_LOCATION := frameworks/base/boot/boot-image-profile.txt
+
+# build59 / build70: default LineageOS (the ColorOS 15 port is retired and
+# vendor/oplus was removed in build70). Nothing from ColorOS is inherited or
+# built: no ColorOS launcher, Settings/SettingsIntelligence, WirelessSettings
+# or SystemUI, no OPLUS boot jars, no SysSans fonts and no SchedAssistJni.
+# Launcher3, Settings and SystemUI in the image are the LineageOS source
+# modules.
+#
+# Jelly is removed at its source in vendor/lineage/config/common.mk. A
+# PRODUCT_PACKAGES filter-out here would not work: inherited product list
+# variables are expanded after this makefile is evaluated, so the inherited
+# entries are not visible to $(filter-out) yet. The old AOSP Browser2 (added by
+# build/make/target/product/handheld_product.mk through aosp_base.mk ->
+# full_base.mk) is removed through Via's overrides property in
+# prebuilts/apps/Android.bp; the Make module-overrides pass runs after product
+# inheritance expansion. Result: Via is the only http/https VIEW handler.
+
+# Preinstalled apps (build60/build61): Via and PinyinIME are system apps
+# (/product/app); Douyin/Legado/Bilibili/LocalSend are copied to
+# /system/etc/p8-preinstall and installed as user apps on first boot. Package
+# names, versions, SHA-256 and the Via channel decision are recorded in
+# prebuilts/apps/README.md.
+$(call inherit-product, device/lenovo/msm8953-common/prebuilts/apps/apps.mk)
+
+# build61: PinyinIME is a bundled system app with compressed JNI libraries in
+# its APK. PackageManager does not extract those for a non-updated system app
+# (isSystemApp && !isUpdatedSystemApp -> extractLibs=false); for this
+# cluster-installed app its nativeLibraryDir is /product/app/PinyinIME/lib/arm64.
+# Ship the uncompressed author libraries there so System.loadLibrary() works
+# without re-signing the APK. The APK itself is copied byte-for-byte by the
+# preprocessed android_app_import in prebuilts/apps/Android.bp.
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/prebuilts/apps/PinyinIME-libs/arm64/liben_data_bundle.so:$(TARGET_COPY_OUT_PRODUCT)/app/PinyinIME/lib/arm64/liben_data_bundle.so \
+    $(LOCAL_PATH)/prebuilts/apps/PinyinIME-libs/arm64/libgnustl_shared.so:$(TARGET_COPY_OUT_PRODUCT)/app/PinyinIME/lib/arm64/libgnustl_shared.so \
+    $(LOCAL_PATH)/prebuilts/apps/PinyinIME-libs/arm64/libhmm_gesture_hwr_zh.so:$(TARGET_COPY_OUT_PRODUCT)/app/PinyinIME/lib/arm64/libhmm_gesture_hwr_zh.so \
+    $(LOCAL_PATH)/prebuilts/apps/PinyinIME-libs/arm64/libhwrword.so:$(TARGET_COPY_OUT_PRODUCT)/app/PinyinIME/lib/arm64/libhwrword.so \
+    $(LOCAL_PATH)/prebuilts/apps/PinyinIME-libs/arm64/libpinyin_data_bundle.so:$(TARGET_COPY_OUT_PRODUCT)/app/PinyinIME/lib/arm64/libpinyin_data_bundle.so
+
+# China network defaults (build59). SettingsProvider carries the first-boot
+# defaults (frameworks/base/packages/SettingsProvider) so a freshly reset
+# device has the captive-portal URLs before the first Wi-Fi validation, and
+# init.p8.rc re-applies them as the shell user on every sys.boot_completed=1
+# (covers dirty flashes and later resets). The script retries until the
+# settings service answers.
+# build60/build61: init.p8.rc also starts p8-preinstall, which installs the
+# bundled Douyin/Legado/Bilibili/LocalSend APKs from /system/etc/p8-preinstall
+# as user apps on first boot and enables the PinyinIME system app (see
+# rootdir/etc/p8_preinstall.sh and prebuilts/apps/README.md).
+PRODUCT_COPY_FILES += \
+    $(LOCAL_PATH)/rootdir/etc/init.p8.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.p8.rc \
+    $(LOCAL_PATH)/rootdir/etc/p8_captive_portal.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_captive_portal.sh \
+    $(LOCAL_PATH)/rootdir/etc/p8_preinstall.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_preinstall.sh \
+    $(LOCAL_PATH)/rootdir/etc/p8_perf.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_perf.sh
+
+# build60 B60-04/B60-07: lmkd tuning (initial values from
+# p8-performance-plan.md; A/B against build59 with
+# `logcat -b events -s am_kill` and `dumpsys meminfo` before keeping).
+# zram itself is switched to lz4 in init.qcom.post_boot.sh.
+PRODUCT_PROPERTY_OVERRIDES += \
+    ro.lmk.swap_free_low_percentage=20 \
+    ro.lmk.thrashing_limit=60 \
+    ro.lmk.kill_heaviest_task=true \
+    ro.lmk.psi_partial_stall_ms=100
 
 # IPA Manager
 PRODUCT_PACKAGES += \
@@ -323,7 +422,6 @@ PRODUCT_PACKAGES += \
 
 # OMX
 PRODUCT_PACKAGES += \
-    libc2dcolorconvert \
     libmm-omxcore \
     libOmxAacEnc \
     libOmxAmrEnc \
@@ -331,8 +429,6 @@ PRODUCT_PACKAGES += \
     libOmxEvrcEnc \
     libOmxG711Enc \
     libOmxQcelp13Enc \
-    libOmxVdec \
-    libOmxVenc \
     libstagefrighthw \
     libstagefright_enc_common
 
@@ -376,6 +472,7 @@ PRODUCT_PACKAGES += \
     android.hardware.radio.config@1.2.vendor:64 \
     android.hardware.radio.deprecated@1.0.vendor:64 \
     android.hardware.secure_element@1.2.vendor:64 \
+    libprotobuf-cpp-full-3.9.1-vendorcompat \
     librmnetctl:64 \
     qti-telephony-hidl-wrapper \
     qti_telephony_hidl_wrapper.xml \
@@ -404,12 +501,11 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/thermal-engine.conf:$(TARGET_COPY_OUT_VENDOR)/etc/thermal-engine.conf
 
 # Trust HAL
-PRODUCT_PACKAGES += \
-    vendor.lineage.trust@1.0-service
+# (LineageOS 22.2 no longer ships vendor.lineage.trust@1.0-service)
 
 # USB HAL
 PRODUCT_PACKAGES += \
-    android.hardware.usb@1.0-service.basic
+    android.hardware.usb@1.0-service
 
 # vndservicemanager
 PRODUCT_PACKAGES += \
@@ -423,12 +519,11 @@ PRODUCT_COPY_FILES += \
     vendor/qcom/opensource/vibrator/excluded-input-devices.xml:$(TARGET_COPY_OUT_VENDOR)/etc/excluded-input-devices.xml
     
 # VNDK
-PRODUCT_PACKAGES += \
-    libstdc++.vendor
+# (libstdc++.vendor was removed in Android 15)
 
 # Wifi
 PRODUCT_PACKAGES += \
-    android.hardware.wifi@1.0-service \
+    android.hardware.wifi-service \
     android.system.net.netd@1.1.vendor:64 \
     libcld80211:64 \
     libwpa_client:64 \

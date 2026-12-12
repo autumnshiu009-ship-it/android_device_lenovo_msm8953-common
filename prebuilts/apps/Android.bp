@@ -1,0 +1,125 @@
+// build60/build61: preinstalled third-party apps for the TB-8703F (P8).
+//
+// Layering:
+//   - Via stays a system app (/product/app/Via) so it can hold the browser role.
+//   - PinyinIME (build61) is a system app too (/product/app/PinyinIME), but it
+//     is only enabled with `ime enable`; AOSP LatinIME stays the default IME.
+//   - Douyin/Legado/Bilibili/LocalSend are user apps. Their author-signed APKs are placed
+//     in /system/etc/p8-preinstall/ as ordinary files (prebuilt_etc); the
+//     p8-preinstall init service runs `pm install -r --user 0` on the first
+//     boot after a factory reset (see rootdir/etc/p8_preinstall.sh). They are
+//     installed to /data/app, can be updated/uninstalled by the user, and are
+//     not scanned as system apps. A marker (Settings.Global.p8_preinstall_done,
+//     stored in /data/system/users/0/settings_global.xml) prevents reinstall
+//     after the user uninstalls them.
+//
+// All APKs are author-signed originals (see README.md for package names,
+// versions and SHA-256 sums). Via uses preprocessed: true so the build copies
+// it byte-for-byte and never re-signs / re-aligns it (required for presigned
+// APKs with targetSdkVersion >= 30). The preinstall APKs are copied as raw
+// files by prebuilt_etc, so their signatures are untouched as well.
+//
+// dex_preopt is disabled for Via: prebuilt apps have no build profile and are
+// dexopted on-device by the background dexopt job instead.
+
+android_app_import {
+    name: "Via",
+    apk: "Via.apk",
+    preprocessed: true,
+    product_specific: true,
+    // Via is the only browser. Jelly is removed from vendor/lineage/config/
+    // common.mk; the old AOSP Browser2 is still added by
+    // build/make/target/product/handheld_product.mk and is removed through
+    // this overrides list (the Make module-overrides pass runs after product
+    // inheritance expansion, so it does remove inherited entries).
+    //
+    // build62 P0-3: the WiFi-only P8 has no modem; remove the complete
+    // telephony/telecom APK stack through the same module-overrides pass.
+    // A PRODUCT_PACKAGES filter-out in lineage_TB8703F.mk cannot see the
+    // inherited @inherit placeholders (same reason Jelly had to be removed at
+    // its source in build59); these names are therefore filtered here, after
+    // inheritance expansion. Telecom is also removed from
+    // PRODUCT_SYSTEM_SERVER_APPS at its source in
+    // build/make/target/product/handheld_system.mk.
+    overrides: [
+        "Jelly",
+        "Browser2",
+        "TeleService",
+        "Telecom",
+        "MmsService",
+        "TelephonyProvider",
+        "TelephonyProviderHsum",
+        "SecureElement",
+        "SimAppDialog",
+    ],
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// build61: Google Pinyin IME (yvfng mod). The owner wants it as a system app,
+// but its CN=Marvis author signature must be preserved (no re-sign).
+//
+// preprocessed: true implies presigned: true. It makes Soong copy the APK
+// byte-for-byte; presigned alone is rejected for targetSdk >= 30 because the
+// build would wreck the v2 signature while zipaligning/uncompressing JNI.
+// This APK stores its JNI libraries compressed, so the preprocessed-APK
+// alignment/uncompressed-JNI check has to be skipped; the APK is intentionally
+// copied as-is. PackageManager does not extract JNI libraries from a bundled
+// (non-updated) system app, so the same .so files are installed separately
+// under /product/app/PinyinIME/lib/arm64 (the nativeLibraryDir PMS derives for
+// this cluster-installed system app); see msm8953.mk.
+android_app_import {
+    name: "PinyinIME",
+    apk: "PinyinIME.apk",
+    presigned: true,
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    product_specific: true,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+// User-app preinstall payloads. These are NOT app modules: prebuilt_etc copies
+// the APK under /system/etc/p8-preinstall/, and pm install turns it into a
+// /data/app user app on first boot. Keeping them out of PRODUCT_PACKAGES as
+// apps is what makes them third-party (user) apps.
+prebuilt_etc {
+    name: "p8_preinstall_Douyin",
+    src: "Douyin.apk",
+    filename: "Douyin.apk",
+    sub_dir: "p8-preinstall",
+}
+
+prebuilt_etc {
+    name: "p8_preinstall_Legado",
+    src: "Legado.apk",
+    filename: "Legado.apk",
+    sub_dir: "p8-preinstall",
+}
+
+prebuilt_etc {
+    name: "p8_preinstall_Bilibili",
+    src: "Bilibili.apk",
+    filename: "Bilibili.apk",
+    sub_dir: "p8-preinstall",
+}
+
+prebuilt_etc {
+    name: "p8_preinstall_LocalSend",
+    src: "LocalSend.apk",
+    filename: "LocalSend.apk",
+    sub_dir: "p8-preinstall",
+}
+
+// build64: Sonify 0.2.8 (music app). The owner-provided APK has the author's
+// debug signature (CN=Android Debug); prebuilt_etc copies it byte-for-byte to
+// /system/etc/p8-preinstall/Sonify.apk and p8_preinstall.sh installs it with
+// pm install -r --user 0 as a /data user app. Never re-sign it.
+prebuilt_etc {
+    name: "p8_preinstall_Sonify",
+    src: "Sonify.apk",
+    filename: "Sonify.apk",
+    sub_dir: "p8-preinstall",
+}

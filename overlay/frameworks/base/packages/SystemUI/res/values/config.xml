@@ -26,4 +26,18 @@
     <!-- Should we vibrate on an icon animation of the shelf. This should only be active if the
      vibrator is capable of subtle vibrations -->
     <bool name="config_vibrateOnIconAnimation">true</bool>
+
+    <!-- build64 / build70: this ROM has no GMS/Google Wallet and no smart-home
+         ControlsProviderService. Remove the non-functional controls and wallet
+         tiles from the default/stock lists (their tile classes stay, so a user
+         with a provider can still add them manually), remove non-existent
+         hardware tiles (cell, nfc, aod, ambient_display, powershare, reverse)
+         from the stock list on this WiFi-only LCD tablet, and keep only the
+         home keyguard affordance. Settings.Secure.sysui_qs_tiles still wins
+         after a user edits the list; these values apply on a fresh/factory-reset DB. -->
+    <string name="quick_settings_tiles_default" translatable="false">internet,bt,flashlight,dnd,alarm,airplane,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,custom(com.android.permissioncontroller/.permission.service.v33.SafetyCenterQsTileService)</string>
+    <string name="quick_settings_tiles_stock" translatable="false">internet,wifi,bt,flashlight,dnd,alarm,airplane,rotation,battery,cast,screenrecord,mictoggle,cameratoggle,location,hotspot,inversion,saver,dark,work,night,reduce_brightness,qr_code_scanner,onehanded,color_correction,dream,font_scaling,record_issue,hearing_devices,notes,caffeine,heads_up,profiles,reading_mode,sync,usb_tether,vpn</string>
+    <string-array name="config_keyguardQuickAffordanceDefaults" translatable="false">
+        <item>bottom_start:home</item>
+    </string-array>
 </resources>

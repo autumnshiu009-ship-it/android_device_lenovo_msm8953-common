@@ -1,0 +1,61 @@
+# build59: China captive portal defaults.
+#
+# Re-applies the China-reachable captive-portal endpoints on every boot. The
+# service runs /system/bin/sh as the shell user in u:r:shell:s0; the platform
+# policy allows init -> shell through domain_trans(init, shell_exec, shell),
+# and this is the same UID/domain used by `adb shell settings put`. The shell
+# package holds WRITE_SECURE_SETTINGS, so SettingsProvider accepts the writes.
+# The script waits for SettingsProvider and retries each write.
+
+service p8-captive-portal /system/bin/sh /system/etc/p8_captive_portal.sh
+    class late_start
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start p8-captive-portal
+
+# build60/build61/build64: install the bundled Douyin/Legado/Bilibili/LocalSend/
+# Sonify APKs as user apps on the first boot after a factory reset, and enable
+# the PinyinIME system app (default IME left unchanged). The APKs are plain files
+# in /system/etc/p8-preinstall/ (prebuilt_etc), not system apps; the script
+# runs `pm install -r --user 0` and records the markers
+# Settings.Global.p8_preinstall_done + /data/local/tmp/p8_preinstall_done so a
+# later user uninstall is not undone. The script waits for SettingsProvider,
+# retries failed installs and leaves the markers unset so the next boot retries.
+service p8-preinstall /system/bin/sh /system/etc/p8_preinstall.sh
+    class late_start
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+# build60: one-shot performance defaults (animation scales, cached-process
+# limit/freezer, disabling the telephony apps, best-effort dex2oat). Applies
+# only on the first boot after a factory reset; see p8_perf.sh.
+service p8-perf /system/bin/sh /system/etc/p8_perf.sh
+    class late_start
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
+on property:sys.boot_completed=1
+    start p8-preinstall
+    start p8-perf
+    # build60 B60-02: WiFi-only; stop the telephony/IMS/data daemons in case a
+    # lazy-start, vendor init or a stale property brought them up. The service
+    # definitions and vendor blobs stay on disk for rollback.
+    stop vendor.qcrild
+    stop vendor.qcrild2
+    stop vendor.dataqti
+    stop vendor.dataadpl
+    stop vendor.ims_rtp_daemon
+    stop vendor.imsqmidaemon
+    stop vendor.imsrcsservice
+    stop vendor.imsdatadaemon

@@ -9,5 +9,21 @@ allow qti_init_shell sysfs:file { write setattr };
 
 allow qti_init_shell system_data_file:file getattr;
 
-# Allow watermark scale factor to write
-allow qti_init_shell proc_watermark_scale_factor:file { open write };
+# build62 P0-1: post_boot writes /sys/class/kgsl/kgsl-3d0/min_pwrlevel to raise
+# the Adreno 506 idle floor (4 = 320 MHz). The base policy grants open/read/
+# getattr/setattr but not write.
+allow qti_init_shell sysfs_kgsl:file { open write };
+
+# build62 P1-5/P2-10: the watermark_scale_factor, extra_free_kbytes and
+# dirty_ratio/dirty_background_ratio writes were removed from post_boot.
+#   - watermark_scale_factor is permanently clamped to 0 by the kernel;
+#   - extra_free_kbytes is controlled by the framework overlay
+#     config_extraFreeKbytesAbsolute (49152) through AMS;
+#   - dirty_ratio was blocked by proc_dirty_ratio and has negligible frame-time
+#     benefit.
+# The corresponding proc_watermark_scale_factor / proc_dirty /
+# proc_extra_free_kbytes rules are therefore gone. vm.swappiness still uses
+# the generic proc label.
+
+# build60 B60-04: vm.swappiness from init.qcom.post_boot.sh.
+allow qti_init_shell proc:file { open write };

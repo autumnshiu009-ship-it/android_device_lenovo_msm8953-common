@@ -192,6 +192,8 @@ service vendor.sensors.qti /vendor/bin/sensors.qti
 on boot
     write /proc/sys/kernel/sched_util_clamp_min_rt_default 96
     write /proc/sys/kernel/sched_util_clamp_min 128
+    # build63 P1: BPF JIT on by default; runtime A/B can write 0/1.
+    write /proc/sys/net/core/bpf_jit_enable 1
 
     # top-app
     write /dev/cpuset/top-app/uclamp.max max

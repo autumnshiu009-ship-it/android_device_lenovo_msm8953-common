@@ -3,5 +3,6 @@
 #
 
 # DPM
-persist.vendor.dpm.feature=11
+# build70: disabled for WiFi-only P8 (DPM removed).
+persist.vendor.dpm.feature=0
 persist.vendor.dpm.loglevel=0

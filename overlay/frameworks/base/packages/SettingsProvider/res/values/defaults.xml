@@ -20,4 +20,16 @@
 
     <!-- Disable bluetooth by default -->
     <bool name="def_bluetooth_on">false</bool>
+
+    <!-- build60 B60-03: halve the window/transition animation durations at
+         first boot. animator_duration_scale has no default resource; p8_perf.sh
+         sets it once (see rootdir/etc/p8_perf.sh). -->
+    <fraction name="def_window_animation_scale">50%</fraction>
+    <fraction name="def_window_transition_scale">50%</fraction>
+
+    <!-- build60: auto-rotation on by default (build59 defaulted to 0/off).
+         Douyin is forced to SCREEN_ORIENTATION_SENSOR_LANDSCAPE in the
+         framework, and sensor landscape can only flip between the two
+         landscape directions when system auto-rotation is enabled. -->
+    <bool name="def_accelerometer_rotation">true</bool>
 </resources>

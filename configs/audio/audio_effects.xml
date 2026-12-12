@@ -63,4 +63,9 @@
             <apply effect="ns"/>
         </stream>
     </preprocess>
+    <postprocess>
+        <stream type="music">
+            <apply effect="dap"/>
+        </stream>
+    </postprocess>
 </audio_effects_conf>

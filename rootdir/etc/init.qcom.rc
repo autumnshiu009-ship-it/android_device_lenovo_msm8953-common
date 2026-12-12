@@ -220,9 +220,13 @@ on property:ro.vendor.iocgrp.config=1
 
 on property:sys.boot_completed=1
     write /dev/kmsg "Boot completed "
-    #Reset read ahead for dm-0 and dm-1 to 512kb
-    write /sys/block/dm-0/queue/read_ahead_kb 512
-    write /sys/block/dm-1/queue/read_ahead_kb 512
+    # build62 P2-13: unify dm-0/dm-1 read-ahead with the <=3 GB post_boot value
+    # (256 KB). build60 had a conflict: post_boot wrote 256 KB and this
+    # boot_completed hook wrote 512 KB, so the final value depended on service
+    # ordering. A/B values 128/256/512 KB are documented in
+    # logs/build62-ab-plan.md.
+    write /sys/block/dm-0/queue/read_ahead_kb 256
+    write /sys/block/dm-1/queue/read_ahead_kb 256
     #Reinit lmkd to reconfigure lmkd properties
     setprop lmkd.reinit 1
 
@@ -232,11 +236,9 @@ on property:persist.vendor.radio.atfwd.start=false
 on property:vendor.radio.atfwd.start=false
     stop vendor.atfwd
 
-# DSDS - Restart qcrild on data switch
-on property:persist.sys.radio.mobile_data_swap=1
-    restart vendor.qcrild
-    exec /bin/sleep 2
-    restart vendor.qcrild2
+# build60 B60-02: WiFi-only TB-8703F. The DSDS "restart qcrild on data switch"
+# block is intentionally removed: persist.radio.multisim.config=none and no
+# modem means there is no data switch and no RIL daemon to restart.
 
 # FM
 on property:hw.fm.init=0
@@ -263,9 +265,7 @@ on property:vold.decrypt=trigger_restart_framework
     stop vendor.camera-provider-2-4
     restart vendor.fps_hal
     start wcnss-service
-    restart vendor.qcrild
-    exec /bin/sleep 2
-    restart vendor.qcrild2
+    # build60 B60-02: never restart qcrild on the WiFi-only unit.
     restart vendor.gnss_service
 
 service vendor.qrtr-ns /vendor/bin/qrtr-ns -f

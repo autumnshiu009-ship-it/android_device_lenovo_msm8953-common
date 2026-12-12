@@ -6696,9 +6696,12 @@ void audio_extn_feature_init()
     synth_feature_init(
         property_get_bool("vendor.audio.feature.synth.enable",
                        false));
-    power_policy_feature_init(
-        property_get_bool("vendor.audio.feature.powerpolicy.enable",
-                       false));
+    /* Power policy client is an automotive feature. On this tablet the
+     * persisted property may be true from an older ROM, which would dlopen a
+     * stale /vendor/lib/libaudiopowerpolicy.so whose
+     * ABinderProcess_setThreadPoolMaxThreadCount(0) aborts on Android 15.
+     * Always initialize it disabled. */
+    power_policy_feature_init(false);
 }
 
 void audio_extn_set_parameters(struct audio_device *adev,
