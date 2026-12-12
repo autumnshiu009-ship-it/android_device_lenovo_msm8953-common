@@ -143,45 +143,65 @@ void HWPrimary::InitializeConfigs() {
   size_t curr_x_pixels = 0;
   size_t curr_y_pixels = 0;
 
-  if (!GetCurrentModeFromSysfs(&curr_x_pixels, &curr_y_pixels)) {
-    return;
+  if (GetCurrentModeFromSysfs(&curr_x_pixels, &curr_y_pixels)) {
+    string modes_path = string(fb_path_) + string("0/modes");
+
+    Sys::fstream fs(modes_path, fstream::in);
+    if (fs.is_open()) {
+      string line;
+      while (Sys::getline_(fs, line)) {
+        DisplayConfigVariableInfo config;
+        // std::getline (unlike ::getline) removes \n while driver expects it in mode, so add back
+        line += '\n';
+        size_t xpos = line.find(':');
+        size_t ypos = line.find('x');
+
+        if (xpos == string::npos || ypos == string::npos) {
+          continue;
+        }
+
+        config.x_pixels = UINT32(atoi(line.c_str() + xpos + 1));
+        config.y_pixels = UINT32(atoi(line.c_str() + ypos + 1));
+        DLOGI("Found mode %d x %d", config.x_pixels, config.y_pixels);
+        display_configs_.push_back(config);
+        display_config_strings_.push_back(string(line.c_str()));
+
+        if (curr_x_pixels == config.x_pixels && curr_y_pixels == config.y_pixels) {
+          active_config_index_ = UINT32(display_configs_.size() - 1);
+          DLOGI("Active config index %u", active_config_index_);
+        }
+      }
+    } else {
+      DLOGI("Unable to process modes");
+    }
   }
 
-  string modes_path = string(fb_path_) + string("0/modes");
-
-  Sys::fstream fs(modes_path, fstream::in);
-  if (!fs.is_open()) {
-    DLOGI("Unable to process modes");
-    return;
-  }
-
-  string line;
-  while (Sys::getline_(fs, line)) {
-    DisplayConfigVariableInfo config;
-    // std::getline (unlike ::getline) removes \n while driver expects it in mode, so add back
-    line += '\n';
-    size_t xpos = line.find(':');
-    size_t ypos = line.find('x');
-
-    if (xpos == string::npos || ypos == string::npos) {
-      continue;
+  if (!IsResolutionSwitchEnabled() && hw_panel_info_.dynamic_fps &&
+      hw_panel_info_.min_fps > 0 && hw_panel_info_.max_fps > hw_panel_info_.min_fps) {
+    refresh_rate_configs_.push_back(hw_panel_info_.max_fps);
+    refresh_rate_configs_.push_back(hw_panel_info_.min_fps);
+    active_config_index_ = 0;
+    for (uint32_t i = 0; i < refresh_rate_configs_.size(); i++) {
+      if (refresh_rate_configs_.at(i) == display_attributes_.fps) {
+        active_config_index_ = i;
+        break;
+      }
     }
-
-    config.x_pixels = UINT32(atoi(line.c_str() + xpos + 1));
-    config.y_pixels = UINT32(atoi(line.c_str() + ypos + 1));
-    DLOGI("Found mode %d x %d", config.x_pixels, config.y_pixels);
-    display_configs_.push_back(config);
-    display_config_strings_.push_back(string(line.c_str()));
-
-    if (curr_x_pixels == config.x_pixels && curr_y_pixels == config.y_pixels) {
-      active_config_index_ = UINT32(display_configs_.size() - 1);
-      DLOGI("Active config index %u", active_config_index_);
-    }
+    DLOGI("Refresh rate switch enabled: %u configs (%uHz, %uHz), active=%u (%uHz)",
+          UINT32(refresh_rate_configs_.size()), refresh_rate_configs_.at(0),
+          refresh_rate_configs_.at(1), active_config_index_,
+          refresh_rate_configs_.at(active_config_index_));
   }
 }
 
 DisplayError HWPrimary::GetNumDisplayAttributes(uint32_t *count) {
-  *count = IsResolutionSwitchEnabled() ? UINT32(display_configs_.size()) : 1;
+  if (IsResolutionSwitchEnabled()) {
+    *count = UINT32(display_configs_.size());
+  } else if (IsRefreshRateSwitchEnabled()) {
+    *count = UINT32(refresh_rate_configs_.size());
+  } else {
+    *count = 1;
+  }
   return kErrorNone;
 }
 
@@ -200,11 +220,18 @@ DisplayError HWPrimary::GetDisplayAttributes(uint32_t index,
     return kErrorParameters;
   }
 
+  if (IsRefreshRateSwitchEnabled() && index >= refresh_rate_configs_.size()) {
+    return kErrorParameters;
+  }
+
   *display_attributes = display_attributes_;
   if (IsResolutionSwitchEnabled()) {
     // Overwrite only the parent portion of object
     display_attributes->x_pixels = display_configs_.at(index).x_pixels;
     display_attributes->y_pixels = display_configs_.at(index).y_pixels;
+  } else if (IsRefreshRateSwitchEnabled()) {
+    display_attributes->fps = refresh_rate_configs_.at(index);
+    display_attributes->vsync_period_ns = UINT32(1000000000L / display_attributes->fps);
   }
 
   return kErrorNone;
@@ -260,6 +287,24 @@ DisplayError HWPrimary::PopulateDisplayAttributes() {
 
 DisplayError HWPrimary::SetDisplayAttributes(uint32_t index) {
   DisplayError ret = kErrorNone;
+
+  if (IsRefreshRateSwitchEnabled()) {
+    if (index >= refresh_rate_configs_.size()) {
+      return kErrorParameters;
+    }
+
+    uint32_t target_fps = refresh_rate_configs_.at(index);
+    if (power_on_) {
+      ret = SetRefreshRate(target_fps);
+      if (ret != kErrorNone) {
+        return ret;
+      }
+    }
+    active_config_index_ = index;
+    DLOGI("Successfully set refresh rate config %u (%u Hz, power_on=%d)",
+          index, target_fps, power_on_);
+    return kErrorNone;
+  }
 
   if (!IsResolutionSwitchEnabled()) {
     return kErrorNotSupported;
@@ -333,12 +378,31 @@ DisplayError HWPrimary::GetConfigIndex(uint32_t mode, uint32_t *index) {
   return HWDevice::GetConfigIndex(mode, index);
 }
 
+DisplayError HWPrimary::PowerOn() {
+  DisplayError error = HWDevice::PowerOn();
+  if (error != kErrorNone) {
+    return error;
+  }
+
+  power_on_ = true;
+  if (IsRefreshRateSwitchEnabled() && active_config_index_ < refresh_rate_configs_.size()) {
+    uint32_t target_fps = refresh_rate_configs_.at(active_config_index_);
+    DisplayError fps_err = SetRefreshRate(target_fps);
+    if (fps_err != kErrorNone) {
+      DLOGW("Failed to restore refresh rate %u Hz on PowerOn (err=%d)", target_fps, fps_err);
+    }
+  }
+
+  return kErrorNone;
+}
+
 DisplayError HWPrimary::PowerOff() {
   if (Sys::ioctl_(device_fd_, FBIOBLANK, FB_BLANK_POWERDOWN) < 0) {
     IOCTL_LOGE(FB_BLANK_POWERDOWN, device_type_);
     return kErrorHardware;
   }
 
+  power_on_ = false;
   auto_refresh_ = false;
 
   return kErrorNone;

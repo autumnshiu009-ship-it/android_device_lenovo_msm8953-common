@@ -199,14 +199,16 @@ HWC2::Error HWCDisplayPrimary::Validate(uint32_t *out_num_types, uint32_t *out_n
     ToggleCPUHint(one_updating_layer);
   }
 
-  uint32_t refresh_rate = GetOptimalRefreshRate(one_updating_layer);
-  if (current_refresh_rate_ != refresh_rate || handle_idle_timeout_) {
-    error = display_intf_->SetRefreshRate(refresh_rate);
-  }
+  if (num_configs_ <= 1) {
+    uint32_t refresh_rate = GetOptimalRefreshRate(one_updating_layer);
+    if (current_refresh_rate_ != refresh_rate || handle_idle_timeout_) {
+      error = display_intf_->SetRefreshRate(refresh_rate);
+    }
 
-  if (error == kErrorNone) {
-    // On success, set current refresh rate to new refresh rate
-    current_refresh_rate_ = refresh_rate;
+    if (error == kErrorNone) {
+      // On success, set current refresh rate to new refresh rate
+      current_refresh_rate_ = refresh_rate;
+    }
   }
 
   if (handle_idle_timeout_) {

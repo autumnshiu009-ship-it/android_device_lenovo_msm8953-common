@@ -1927,6 +1927,12 @@ void HWCDisplay::SetSecureDisplay(bool secure_display_active) {
 
 int HWCDisplay::SetActiveDisplayConfig(uint32_t config) {
   int status = (display_intf_->SetActiveConfig(config) == kErrorNone) ? 0 : -1;
+  if (status == 0) {
+    DisplayConfigVariableInfo attr = {};
+    if (display_intf_->GetConfig(config, &attr) == kErrorNone && attr.fps > 0) {
+      current_refresh_rate_ = attr.fps;
+    }
+  }
   validated_.reset();
   return status;
 }
