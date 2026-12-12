@@ -18,23 +18,27 @@ $(call inherit-product, vendor/lenovo/msm8953-common/msm8953-common-vendor.mk)
 
 # Inherit from those products. Most specific first.
 $(call inherit-product, $(SRC_TARGET_DIR)/product/core_64_bit.mk)
-# WiFi-only: do not inherit full_base_telephony.mk (DSU/telephony packages).
-# The TB-8703F is an APQ8053 WiFi-only tablet with no modem; keeping the
-# telephony product makes com.android.phone/PhoneSwitcher retry ALLOW_DATA
-# against the non-existent modem after qcrild lazy-starts (build-notes 10.6:
-# 71k retries / 142k ALLOW_DATA in 2h). Keep only the AOSP base.
+# build76: unified TB-8703F (WiFi-only APQ8053) + TB-8703N (LTE MSM8953) build.
+# Inherit aosp_base.mk + telephony.mk directly (rather than full_base_telephony.mk)
+# so handheld_core_hardware.xml does not conflict with tablet_core_hardware.xml;
+# android.hardware.telephony.{gsm,cdma}.xml provide android.software.telecom and
+# all telephony sub-features on TB-8703N (msm) and are stripped by move_files.sh
+# on TB-8703F (apq).
 $(call inherit-product, $(SRC_TARGET_DIR)/product/aosp_base.mk)
+$(call inherit-product, $(SRC_TARGET_DIR)/product/telephony.mk)
 
-# Keep the no-SIM keyguard behavior that full_base_telephony.mk used to set.
-PRODUCT_VENDOR_PROPERTIES += keyguard.no_require_sim=true
+# Keep no-SIM keyguard and default data roaming behavior from full_base_telephony.mk.
+PRODUCT_VENDOR_PROPERTIES += \
+    keyguard.no_require_sim=true \
+    ro.com.android.dataroaming?=true
 
 # build60 B60-01: AudioFX (org.lineageos.audiofx) is a phone-oriented effects
 # app; its process is part of the Dolby/audio effects idle load. Exclude it
 # before common_mobile_full.mk is inherited so PRODUCT_PACKAGES never gets it.
 TARGET_EXCLUDES_AUDIOFX := true
 
-# Inherit some common LineageOS stuff.
-$(call inherit-product, vendor/lineage/config/common_full_tablet_wifionly.mk)
+# Inherit some common LineageOS stuff (full tablet with telephony/messaging/APNs).
+$(call inherit-product, vendor/lineage/config/common_full_tablet.mk)
 
 # Windows extensions
 $(call inherit-product, $(SRC_TARGET_DIR)/product/window_extensions.mk)
@@ -77,13 +81,10 @@ QCOM_SOONG_NAMESPACE := \
 
 # Permissions
 # Tablet hardware features are declared via tablet_core_hardware.xml below;
-# handheld_core_hardware.xml is omitted so android.software.telecom is not
-# advertised on this WiFi-only tablet (android.hardware.camera is provided by
-# android.hardware.camera.flash-autofocus.xml).
-# WiFi-only: the android.hardware.telephony.{cdma,gsm,ims}.xml feature
-# declarations are deliberately not copied (see the aosp_base.mk note above),
-# so TelephonyManager.isDataCapable() stays false and the RIL/PhoneSwitcher
-# ALLOW_DATA retry storm cannot start.
+# handheld_core_hardware.xml is omitted so it does not conflict with tablet
+# core features. android.hardware.telephony.{cdma,gsm,ims}.xml are copied for
+# LTE TB-8703N (androidboot.baseband=msm) and removed at flash time by
+# configs/move_files.sh on WiFi-only TB-8703F (androidboot.baseband=apq).
 PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.audio.low_latency.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.audio.low_latency.xml \
     frameworks/native/data/etc/android.hardware.bluetooth.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.bluetooth.xml \
@@ -101,6 +102,9 @@ PRODUCT_COPY_FILES += \
     frameworks/native/data/etc/android.hardware.sensor.proximity.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.proximity.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepcounter.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepcounter.xml \
     frameworks/native/data/etc/android.hardware.sensor.stepdetector.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.sensor.stepdetector.xml \
+    frameworks/native/data/etc/android.hardware.telephony.cdma.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.cdma.xml \
+    frameworks/native/data/etc/android.hardware.telephony.gsm.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.gsm.xml \
+    frameworks/native/data/etc/android.hardware.telephony.ims.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.telephony.ims.xml \
     frameworks/native/data/etc/android.hardware.touchscreen.multitouch.jazzhand.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.touchscreen.multitouch.jazzhand.xml \
     frameworks/native/data/etc/android.hardware.usb.accessory.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.accessory.xml \
     frameworks/native/data/etc/android.hardware.usb.host.xml:$(TARGET_COPY_OUT_VENDOR)/etc/permissions/android.hardware.usb.host.xml \
@@ -269,8 +273,10 @@ PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl:64 \
     android.hardware.gatekeeper@1.0-service
 
-# GPS
+# GPS & Network Location Provider
 PRODUCT_PACKAGES += \
+    P8NetworkLocation \
+    privapp_whitelist_org.p8.location.network \
     android.hardware.gnss@2.1-impl-qti \
     android.hardware.gnss@2.1-service-qti \
     gps.conf \
@@ -381,7 +387,10 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.lmk.kill_heaviest_task=true \
     ro.lmk.psi_partial_stall_ms=100
 
-# IPA Manager (disabled: TB-8703F APQ8053 WiFi-only has no modem IPA)
+# IPA Manager (active on MSM8953 LTE TB-8703N; stopped on APQ8053 TB-8703F in init.p8.rc)
+PRODUCT_PACKAGES += \
+    ipacm \
+    IPACM_cfg.xml
 
 # Keymaster HAL
 PRODUCT_PACKAGES += \

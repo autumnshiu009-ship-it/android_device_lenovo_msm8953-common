@@ -1,0 +1,18 @@
+android_app {
+    name: "P8NetworkLocation",
+    srcs: ["src/**/*.java"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    optimize: {
+        enabled: false,
+    },
+    required: ["privapp_whitelist_org.p8.location.network"],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_org.p8.location.network",
+    sub_dir: "permissions",
+    src: "privapp_whitelist_org.p8.location.network.xml",
+    filename_from_src: true,
+}

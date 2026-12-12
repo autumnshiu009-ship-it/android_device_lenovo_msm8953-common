@@ -27,7 +27,10 @@
 
 #include <fcntl.h>
 #include <stdlib.h>
+#include <string>
 #include <sys/sysinfo.h>
+
+#include <android-base/properties.h>
 
 #include "vendor_init.h"
 #include "property_service.h"
@@ -36,6 +39,7 @@
 #define _REALLY_INCLUDE_SYS__SYSTEM_PROPERTIES_H_
 #include <sys/_system_properties.h>
 
+char const *heapgrowthlimit;
 char const *heaptargetutilization;
 char const *heapminfree;
 char const *heapmaxfree;
@@ -47,12 +51,14 @@ void check_device()
     sysinfo(&sys);
 
     if (sys.totalram > 2048ull * 1024 * 1024) {
-        // from phone-xhdpi-4096-dalvik-heap.mk
+        // 3GB/4GB RAM (TB-8703F / TB-8703N)
+        heapgrowthlimit = "256m";
         heaptargetutilization = "0.6";
         heapminfree = "8m";
         heapmaxfree = "16m";
     } else {
         // from phone-xhdpi-2048-dalvik-heap.mk
+        heapgrowthlimit = "192m";
         heaptargetutilization = "0.75";
         heapminfree = "512k";
         heapmaxfree = "8m";
@@ -80,13 +86,52 @@ void set_avoid_gfxaccel_config() {
     }
 }
 
+void configure_variant_by_baseband() {
+    const std::string baseband = android::base::GetProperty("ro.boot.baseband", "");
+
+    if (baseband == "apq") {
+        // WiFi-only APQ8053 (TB-8703F): disable cellular/IMS/CNE/DPM/netmgrd
+        // defaults before zygote starts; init.p8.rc also enforces persist.*
+        // and stops any modem daemons after post-fs-data.
+        property_override("ro.vendor.use_data_netmgrd", "false");
+        property_override("ro.vendor.radio.noril", "yes");
+        property_override("service.qti.ims.enabled", "0");
+        property_override("vendor.service.qti.ims.enabled", "0");
+        property_override("persist.radio.multisim.config", "none");
+        property_override("persist.data.netmgrd.qos.enable", "false");
+        property_override("persist.vendor.data.mode", "disabled");
+        property_override("persist.vendor.cne.feature", "0");
+        property_override("persist.vendor.dpmhalservice.enable", "0");
+        property_override("persist.vendor.data.iwlan.enable", "false");
+        property_override("persist.dbg.volte_avail_ovr", "0");
+        property_override("persist.dbg.vt_avail_ovr", "0");
+        property_override("persist.dbg.wfc_avail_ovr", "0");
+    } else if (baseband == "msm") {
+        // LTE MSM8953 (TB-8703N / TB-8703X): report TB-8703N model/BT name
+        // and keep all cellular/IMS/CNE/DPM/IPA properties enabled.
+        const char* model_props[] = {
+            "ro.product.model",
+            "ro.product.system.model",
+            "ro.product.system_ext.model",
+            "ro.product.product.model",
+            "ro.product.vendor.model",
+            "ro.product.odm.model",
+        };
+        for (const char* prop : model_props) {
+            property_override(prop, "Lenovo TB-8703N");
+        }
+        property_override("bluetooth.device.default_name", "Lenovo TB8703N");
+    }
+}
+
 void vendor_load_properties()
 {
     check_device();
     set_avoid_gfxaccel_config();
+    configure_variant_by_baseband();
 
     property_override("dalvik.vm.heapstartsize", "8m");
-    property_override("dalvik.vm.heapgrowthlimit", "192m");
+    property_override("dalvik.vm.heapgrowthlimit", heapgrowthlimit);
     property_override("dalvik.vm.heapsize", "512m");
     property_override("dalvik.vm.heaptargetutilization", heaptargetutilization);
     property_override("dalvik.vm.heapminfree", heapminfree);

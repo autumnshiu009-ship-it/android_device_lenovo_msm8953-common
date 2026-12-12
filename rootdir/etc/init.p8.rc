@@ -45,22 +45,58 @@ service p8-perf /system/bin/sh /system/etc/p8_perf.sh
     oneshot
     disabled
 
-on property:sys.boot_completed=1
-    start p8-preinstall
-    start p8-perf
-    # build60 B60-02 / build73: WiFi-only safety stops for unused telephony,
-    # modem, and replaced QTI perf daemons in case a vendor rc or stale
-    # property brought any of them up.
-    stop perf-hal-2-2
+# build76: unified TB-8703F (APQ8053 WiFi) + TB-8703N (MSM8953 LTE).
+# On WiFi-only APQ8053 (ro.boot.baseband=apq), enforce disabled modem/IMS/CNE/
+# DPM/IPA properties after persistent properties load and stop all cellular
+# daemons so TB-8703F stays completely idle with zero ALLOW_DATA retries.
+# On LTE MSM8953 (ro.boot.baseband=msm), none of these APQ rules trigger.
+on post-fs-data && property:ro.boot.baseband=apq
+    setprop persist.radio.multisim.config none
+    setprop persist.data.netmgrd.qos.enable false
+    setprop persist.vendor.data.mode disabled
+    setprop persist.vendor.cne.feature 0
+    setprop persist.vendor.dpmhalservice.enable 0
+    setprop persist.vendor.data.iwlan.enable false
+    setprop persist.dbg.volte_avail_ovr 0
+    setprop persist.dbg.vt_avail_ovr 0
+    setprop persist.dbg.wfc_avail_ovr 0
+    stop vendor.ipacm
+    stop vendor.netmgrd
     stop vendor.qcrild
     stop vendor.qcrild2
     stop vendor.dataqti
     stop vendor.dataadpl
-    stop vendor.ims_rtp_daemon
+    stop vendor.cnd
     stop vendor.imsqmidaemon
-    stop vendor.imsrcsservice
     stop vendor.imsdatadaemon
+    stop vendor.ims_rtp_daemon
+    stop vendor.imsrcsservice
     stop vendor.atfwd
     stop vendor.port-bridge
-    stop vendor.ipacm
+    stop dpmQmiMgr
+    stop dpmd
+
+on property:sys.boot_completed=1
+    start p8-preinstall
+    start p8-perf
+    # Replaced / removed QTI daemons stay stopped on all variants.
+    stop perf-hal-2-2
     stop tui_comm-1-0
+
+on property:sys.boot_completed=1 && property:ro.boot.baseband=apq
+    # WiFi-only TB-8703F safety stops in case any cellular daemon was started.
+    stop vendor.ipacm
+    stop vendor.netmgrd
+    stop vendor.qcrild
+    stop vendor.qcrild2
+    stop vendor.dataqti
+    stop vendor.dataadpl
+    stop vendor.cnd
+    stop vendor.imsqmidaemon
+    stop vendor.imsdatadaemon
+    stop vendor.ims_rtp_daemon
+    stop vendor.imsrcsservice
+    stop vendor.atfwd
+    stop vendor.port-bridge
+    stop dpmQmiMgr
+    stop dpmd

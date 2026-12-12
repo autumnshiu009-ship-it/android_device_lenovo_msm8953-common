@@ -33,24 +33,12 @@ android_app_import {
     // this overrides list (the Make module-overrides pass runs after product
     // inheritance expansion, so it does remove inherited entries).
     //
-    // build62 P0-3: the WiFi-only P8 has no modem; remove the complete
-    // telephony/telecom APK stack through the same module-overrides pass.
-    // A PRODUCT_PACKAGES filter-out in lineage_TB8703F.mk cannot see the
-    // inherited @inherit placeholders (same reason Jelly had to be removed at
-    // its source in build59); these names are therefore filtered here, after
-    // inheritance expansion. Telecom is also removed from
-    // PRODUCT_SYSTEM_SERVER_APPS at its source in
-    // build/make/target/product/handheld_system.mk.
+    // build76: unified TB-8703F/TB-8703N build restores the telephony/telecom
+    // APK stack for LTE TB-8703N (APQ8053 TB-8703F stays idle via baseband
+    // guards in move_files.sh, init_msm8953, and init.p8.rc).
     overrides: [
         "Jelly",
         "Browser2",
-        "TeleService",
-        "Telecom",
-        "MmsService",
-        "TelephonyProvider",
-        "TelephonyProviderHsum",
-        "SecureElement",
-        "SimAppDialog",
     ],
     dex_preopt: {
         enabled: false,
@@ -141,5 +129,24 @@ prebuilt_etc {
     name: "p8_preinstall_Sonify",
     src: ":p8_preinstall_Sonify_gen",
     filename: "Sonify.apk",
+    sub_dir: "p8-preinstall",
+}
+
+// build77: Geometric Weather 3.102_fdroid (wangdaye.com.geometricweather),
+// preinstalled as an uninstallable user app on first boot.
+prebuilt_etc {
+    name: "p8_preinstall_GeometricWeather",
+    src: "GeometricWeather.apk",
+    filename: "GeometricWeather.apk",
+    sub_dir: "p8-preinstall",
+}
+
+// build77: Official KernelSU-Next v3.4.2 Manager (com.rifsxd.ksunext, UAPI 5),
+// raw prebuilt_etc copy so its author v2 certificate (0x3e6 / 79e59011...)
+// matches the built-in KernelSU-Next 4.9.337 kernel pin byte-for-byte.
+prebuilt_etc {
+    name: "p8_preinstall_KernelSUNext",
+    src: "KernelSUNext.apk",
+    filename: "KernelSUNext.apk",
     sub_dir: "p8-preinstall",
 }

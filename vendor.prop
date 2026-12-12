@@ -59,9 +59,8 @@ persist.vendor.qcom.bluetooth.soc=pronto
 persist.vendor.qcom.bluetooth.enable.splita2dp=false
 ro.vendor.bluetooth.wipower=false
 
-# Cne
-# build70: disabled for WiFi-only P8 (CNE removed).
-persist.vendor.cne.feature=0
+# Cne (enabled for LTE TB-8703N; overridden to 0 on APQ8053 TB-8703F)
+persist.vendor.cne.feature=1
 
 # Display
 ro.hardware.vulkan=adreno
@@ -77,9 +76,8 @@ vendor.display.disable_rotator_downscale=1
 vendor.display.perf_hint_window=50
 vendor.gralloc.enable_fb_ubwc=1
 
-# DPM
-# build70: disabled for WiFi-only P8 (DPM removed).
-persist.vendor.dpmhalservice.enable=0
+# DPM (enabled for LTE TB-8703N; overridden to 0 on APQ8053 TB-8703F)
+persist.vendor.dpmhalservice.enable=1
 
 # DRM
 drm.service.enabled=true
@@ -100,12 +98,9 @@ vendor.vidc.disable.split.mode=1
 # InteractionHandler apply timed INTERACTION boosts without open-error spam.
 vendor.powerhal.disp.idle_support=false
 
-# Radio
-# build60 B60-02: WiFi-only tablet, no modem. "none" makes
-# TelephonyManager.getActiveModemCount() take the UNKNOWN branch (0 modems)
-# together with the wifionly overlay's voice/sms/data capability=false.
-persist.radio.multisim.config=none
-persist.vendor.data.iwlan.enable=false
+# Radio (default DSDS for LTE TB-8703N; overridden to none/false on APQ8053 TB-8703F)
+persist.radio.multisim.config=dsds
+persist.vendor.data.iwlan.enable=true
 persist.vendor.radio.add_power_save=1
 persist.vendor.radio.apm_sim_not_pwdn=1
 persist.vendor.radio.custom_ecc=1

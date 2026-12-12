@@ -33,4 +33,6 @@ PRODUCT_PACKAGES += \
     p8_preinstall_Legado \
     p8_preinstall_Bilibili \
     p8_preinstall_LocalSend \
-    p8_preinstall_Sonify
+    p8_preinstall_Sonify \
+    p8_preinstall_GeometricWeather \
+    p8_preinstall_KernelSUNext

@@ -24,12 +24,10 @@ ro.charger.enable_suspend=true
 # Console
 persist.vendor.console.silent.config=1
 
-# Data
-# build60 B60-02: WiFi-only; disable the Qualcomm data daemons/QoS and the
-# concurrent data mode so init.class_main.sh does not start dataqti/dataadpl.
-ro.vendor.use_data_netmgrd=false
-persist.data.netmgrd.qos.enable=false
-persist.vendor.data.mode=disabled
+# Data (enabled by default for LTE TB-8703N; overridden off on APQ8053 TB-8703F in init_msm8953 + init.p8.rc)
+ro.vendor.use_data_netmgrd=true
+persist.data.netmgrd.qos.enable=true
+persist.vendor.data.mode=concurrent
 
 # Disable MTE Async for system server
 arm64.memtag.process.system_server=off
@@ -83,12 +81,10 @@ ro.vendor.qti.sys.fw.bservice_enable=true
 # Qualcomm
 ro.vendor.qti.va_aosp.support=1
 
-# Radio (IMS)
-# build60 B60-02: no modem, so do not advertise VoLTE/VT/WFC and do not start
-# the QTI IMS stack.
-persist.dbg.volte_avail_ovr=0
-persist.dbg.vt_avail_ovr=0
-persist.dbg.wfc_avail_ovr=0
+# Radio (IMS) (enabled for LTE TB-8703N; overridden to 0 on APQ8053 TB-8703F)
+persist.dbg.volte_avail_ovr=1
+persist.dbg.vt_avail_ovr=1
+persist.dbg.wfc_avail_ovr=1
 persist.vendor.ims.disableIMSLogs=1
 persist.vendor.ims.disableADBLogs=1
 persist.vendor.ims.disableDebugDataPathLogs=1
@@ -137,10 +133,9 @@ persist.timed.enable=true
 # Telephony
 ril.subscription.types=NV,RUIM
 ro.telephony.call_ring.multiple=false
-# build60 B60-02: no modem / no IMS on the WiFi-only TB-8703F.
-service.qti.ims.enabled=0
+service.qti.ims.enabled=1
 telephony.lteOnCdmaDevice=1
-vendor.service.qti.ims.enabled=0
+vendor.service.qti.ims.enabled=1
 #
 # Set network mode to (T/L/G/W/1X/EVDO, T/L/G/W/1X/EVDO) for 7+7 mode device on DSDS mode
 #

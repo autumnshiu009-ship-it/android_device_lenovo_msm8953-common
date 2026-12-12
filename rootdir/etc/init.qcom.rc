@@ -231,9 +231,10 @@ on property:persist.vendor.radio.atfwd.start=false
 on property:vendor.radio.atfwd.start=false
     stop vendor.atfwd
 
-# build60 B60-02: WiFi-only TB-8703F. The DSDS "restart qcrild on data switch"
-# block is intentionally removed: persist.radio.multisim.config=none and no
-# modem means there is no data switch and no RIL daemon to restart.
+# DSDS - Restart qcrild on data switch (MSM8953 LTE TB-8703N only)
+on property:persist.sys.radio.mobile_data_swap=1 && property:ro.baseband=msm
+    restart vendor.qcrild
+    restart vendor.qcrild2
 
 # FM
 on property:hw.fm.init=0
@@ -260,8 +261,11 @@ on property:vold.decrypt=trigger_restart_framework
     stop vendor.camera-provider-2-4
     restart vendor.fps_hal
     start wcnss-service
-    # build60 B60-02: never restart qcrild on the WiFi-only unit.
     restart vendor.gnss_service
+
+on property:vold.decrypt=trigger_restart_framework && property:ro.baseband=msm
+    restart vendor.qcrild
+    restart vendor.qcrild2
 
 service vendor.qrtr-ns /vendor/bin/qrtr-ns -f
     class core
@@ -278,8 +282,10 @@ service vendor.atfwd /vendor/bin/ATFWD-daemon
     class late_start
     user system
     group system radio
-    disabled
     task_profiles ServiceCapacityLow
+
+on property:ro.baseband=apq
+    stop vendor.atfwd
 
 service loc_launcher /vendor/bin/loc_launcher
     class late_start

@@ -40,13 +40,16 @@
 # repair was removed in build68.
 
 TAG=p8_preinstall
-MARKER_KEY=p8_preinstall_done_v2
-MARKER_FILE=/data/local/tmp/p8_preinstall_done_v2
+MARKER_KEY=p8_preinstall_done_v3
+MARKER_FILE=/data/local/tmp/p8_preinstall_done_v3
 V1_MARKER_KEY=p8_preinstall_done
 V1_MARKER_FILE=/data/local/tmp/p8_preinstall_done
 PKG_MARKER_PREFIX=p8_pkg_
 IME_MARKER_KEY=p8_ime_enabled
 IME_MARKER_FILE=/data/local/tmp/p8_ime_enabled
+NLP_PERM_KEY=p8_nlp_perms_v1
+NLP_PERM_FILE=/data/local/tmp/p8_nlp_perms_v1
+NLP_PKG=org.p8.location.network
 PREINSTALL_DIR=/system/etc/p8-preinstall
 PINYIN_PKG=com.google.android.inputmethod.pinyin
 PINYIN_IME=$PINYIN_PKG/.PinyinIME
@@ -58,6 +61,8 @@ io.legado.app.release:Legado.apk:0
 com.bilibili.bilithings:Bilibili.apk:0
 org.localsend.localsend_app:LocalSend.apk:1
 com.sonify.music:Sonify.apk:1
+wangdaye.com.geometricweather:GeometricWeather.apk:1
+com.rifsxd.ksunext:KernelSUNext.apk:1
 "
 
 PATH=/system/bin:/system/xbin
@@ -119,9 +124,31 @@ if [ "$(/system/bin/settings get --user 0 global "$MARKER_KEY" 2>/dev/null)" = "
         || [ -f "$MARKER_FILE" ]; then
     preinstall_done=1
 fi
-if [ "$ime_done" -eq 1 ] && [ "$preinstall_done" -eq 1 ]; then
+nlp_perms_done=0
+if [ "$(/system/bin/settings get --user 0 global "$NLP_PERM_KEY" 2>/dev/null)" = "1" ] \
+        || [ -f "$NLP_PERM_FILE" ]; then
+    nlp_perms_done=1
+fi
+if [ "$ime_done" -eq 1 ] && [ "$preinstall_done" -eq 1 ] && [ "$nlp_perms_done" -eq 1 ]; then
     log_msg "already provisioned; skip"
     exit 0
+fi
+
+# build77: Ensure built-in P8NetworkLocation holds runtime location permissions
+# on both clean and dirty flashes (DefaultPermissionGrantPolicy may not re-run
+# on dirty flashes when ro.build.fingerprint is unchanged).
+if [ "$nlp_perms_done" -ne 1 ]; then
+    if pkg_installed "$NLP_PKG"; then
+        if /system/bin/pm grant --user 0 "$NLP_PKG" android.permission.ACCESS_FINE_LOCATION >/dev/null 2>&1 \
+                && /system/bin/pm grant --user 0 "$NLP_PKG" android.permission.ACCESS_COARSE_LOCATION >/dev/null 2>&1 \
+                && /system/bin/pm grant --user 0 "$NLP_PKG" android.permission.ACCESS_BACKGROUND_LOCATION >/dev/null 2>&1; then
+            log_msg "granted location permissions to $NLP_PKG"
+            /system/bin/settings put --user 0 global "$NLP_PERM_KEY" 1 >/dev/null 2>&1 || true
+            : > "$NLP_PERM_FILE" 2>/dev/null || true
+        else
+            log_msg "WARNING: failed granting location permissions to $NLP_PKG; will retry next boot"
+        fi
+    fi
 fi
 
 # build61: PinyinIME is a system app; enable it once, but never set
