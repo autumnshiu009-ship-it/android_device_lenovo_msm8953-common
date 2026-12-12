@@ -48,9 +48,10 @@ service p8-perf /system/bin/sh /system/etc/p8_perf.sh
 on property:sys.boot_completed=1
     start p8-preinstall
     start p8-perf
-    # build60 B60-02: WiFi-only; stop the telephony/IMS/data daemons in case a
-    # lazy-start, vendor init or a stale property brought them up. The service
-    # definitions and vendor blobs stay on disk for rollback.
+    # build60 B60-02 / build73: WiFi-only safety stops for unused telephony,
+    # modem, and replaced QTI perf daemons in case a vendor rc or stale
+    # property brought any of them up.
+    stop perf-hal-2-2
     stop vendor.qcrild
     stop vendor.qcrild2
     stop vendor.dataqti
@@ -59,3 +60,7 @@ on property:sys.boot_completed=1
     stop vendor.imsqmidaemon
     stop vendor.imsrcsservice
     stop vendor.imsdatadaemon
+    stop vendor.atfwd
+    stop vendor.port-bridge
+    stop vendor.ipacm
+    stop tui_comm-1-0

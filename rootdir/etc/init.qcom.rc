@@ -28,7 +28,6 @@
 import /vendor/etc/init/hw/init.qcom.usb.rc
 import /vendor/etc/init/hw/init.msm.usb.configfs.rc
 import /vendor/etc/init/hw/init.target.rc
-import /vendor/etc/init/hw/init.parts.rc
 
 on early-init
     mount debugfs debugfs /sys/kernel/debug
@@ -75,12 +74,8 @@ on early-boot
     chmod 0664 /sys/class/graphics/fb0/msm_cmd_autorefresh_en
 
 on boot
-    chown system system /sys/bus/i2c/devices/3-0038/set_cover_mode
-    chmod 0660 /sys/bus/i2c/devices/3-0038/set_cover_mode
     chown system system /sys/kernel/boot_slpi/ssr
     chown system system /sys/kernel/boot_adsp/ssr
-    chown system system /sys/devices/soc/78b7000.i2c/i2c-3/3-0038/enable_dt2w
-    chmod 0664 /sys/devices/soc/78b7000.i2c/i2c-3/3-0038/enable_dt2w
 
     # This location is used by QCRIL to host UNIX domain
     # socket files used for internal IPC within QCRIL
@@ -283,6 +278,7 @@ service vendor.atfwd /vendor/bin/ATFWD-daemon
     class late_start
     user system
     group system radio
+    disabled
     task_profiles ServiceCapacityLow
 
 service loc_launcher /vendor/bin/loc_launcher
@@ -313,6 +309,9 @@ service vendor.qcom-post-boot /vendor/bin/init.qcom.post_boot.sh
 on property:sys.boot_completed=1
     start vendor.qcom-post-boot
     start vendor.camera-provider-2-4
+
+on property:vendor.post_boot.parsed=1
+    setprop vendor.powerhal.init 1
 
 service charger /system/bin/charger
     class charger

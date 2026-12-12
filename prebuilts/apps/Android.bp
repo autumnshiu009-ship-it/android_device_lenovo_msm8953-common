@@ -113,13 +113,33 @@ prebuilt_etc {
     sub_dir: "p8-preinstall",
 }
 
-// build64: Sonify 0.2.8 (music app). The owner-provided APK has the author's
-// debug signature (CN=Android Debug); prebuilt_etc copies it byte-for-byte to
-// /system/etc/p8-preinstall/Sonify.apk and p8_preinstall.sh installs it with
-// pm install -r --user 0 as a /data user app. Never re-sign it.
+// build64 / P1-7: Sonify 0.2.8 (music app). The upstream APK was signed with
+// the public Android Debug keystore (CN=Android Debug). Re-sign it at build
+// time with our private PRODUCT_DEFAULT_DEV_CERTIFICATE (releasekey) via an
+// intermediate android_app_import (not listed in PRODUCT_PACKAGES, so never
+// installed as a system app), bridge the android_common output via genrule,
+// and install to /system/etc/p8-preinstall/Sonify.apk so p8_preinstall.sh
+// still installs it as an uninstallable /data/app user app on first boot.
+android_app_import {
+    name: "p8_preinstall_Sonify_signed",
+    apk: "Sonify.apk",
+    default_dev_cert: true,
+    enforce_uses_libs: false,
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+genrule {
+    name: "p8_preinstall_Sonify_gen",
+    device_common_srcs: [":p8_preinstall_Sonify_signed"],
+    out: ["Sonify.apk"],
+    cmd: "cp $(in) $(out)",
+}
+
 prebuilt_etc {
     name: "p8_preinstall_Sonify",
-    src: "Sonify.apk",
+    src: ":p8_preinstall_Sonify_gen",
     filename: "Sonify.apk",
     sub_dir: "p8-preinstall",
 }

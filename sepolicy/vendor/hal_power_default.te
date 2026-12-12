@@ -1,3 +1,10 @@
-# Allow writing to files in /proc/touchpanel
-allow hal_power_default proc_touchpanel:dir search;
-allow hal_power_default proc_touchpanel:file rw_file_perms;
+# Allow power-libperfmgr to access cpufreq, kgsl, and /dev/stune cgroups cleanly
+# in enforcing mode (complementing device/lineage/sepolicy/{libperfmgr,qcom}).
+allow hal_power_default self:capability sys_nice;
+allow hal_power_default cgroup:dir r_dir_perms;
+allow hal_power_default cgroup:file rw_file_perms;
+allow hal_power_default sysfs_devices_system_cpu:dir r_dir_perms;
+allow hal_power_default sysfs_devices_system_cpu:file rw_file_perms;
+allow hal_power_default sysfs_kgsl:dir r_dir_perms;
+allow hal_power_default sysfs_kgsl:file rw_file_perms;
+allow hal_power_default sysfs_kgsl:lnk_file r_file_perms;

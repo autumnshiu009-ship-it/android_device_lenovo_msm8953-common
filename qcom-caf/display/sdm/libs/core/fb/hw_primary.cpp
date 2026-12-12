@@ -414,6 +414,15 @@ DisplayError HWPrimary::Doze() {
     return kErrorHardware;
   }
 
+  power_on_ = true;
+  if (IsRefreshRateSwitchEnabled() && active_config_index_ < refresh_rate_configs_.size()) {
+    uint32_t target_fps = refresh_rate_configs_.at(active_config_index_);
+    DisplayError fps_err = SetRefreshRate(target_fps);
+    if (fps_err != kErrorNone) {
+      DLOGW("Failed to restore refresh rate %u Hz on Doze (err=%d)", target_fps, fps_err);
+    }
+  }
+
   return kErrorNone;
 }
 
@@ -422,6 +431,8 @@ DisplayError HWPrimary::DozeSuspend() {
     IOCTL_LOGE(FB_BLANK_VSYNC_SUSPEND, device_type_);
     return kErrorHardware;
   }
+
+  power_on_ = false;
 
   return kErrorNone;
 }

@@ -1,0 +1,7 @@
+# Allow AIDL Thermal HAL (android.hardware.thermal-service.qti) to monitor
+# thermal uevents and configure thermal zone trip points/hysteresis in
+# enforcing mode.
+allow hal_thermal_default self:netlink_kobject_uevent_socket create_socket_perms_no_ioctl;
+allow hal_thermal_default sysfs_thermal:dir r_dir_perms;
+allow hal_thermal_default sysfs_thermal:file rw_file_perms;
+allow hal_thermal_default sysfs_thermal:lnk_file r_file_perms;

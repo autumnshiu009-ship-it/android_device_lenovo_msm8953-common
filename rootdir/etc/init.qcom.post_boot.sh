@@ -1984,14 +1984,9 @@ case "$target" in
 
         echo 0 > /proc/sys/kernel/sched_boost
 
-        # build62 P0-1: raise the Adreno 506 idle floor. kgsl_pwrctrl.c:2140
-        # initializes min_pwrlevel to num_pwrlevels-2 (=6, 133 MHz) and the DT
-        # initial-pwrlevel only sets the first active level, after which
-        # _adjust_pwrlevel clamps back to 6. Write the real lower bound here
-        # (4 = 320 MHz). A/B: 5=216, 4=320, 3=400; the QTI perf HAL also maps
-        # this node, so keep reading it during A/B. SELinux: sysfs_kgsl write
-        # is granted in qti_init_shell.te (build62).
-        echo 4 > /sys/class/kgsl/kgsl-3d0/min_pwrlevel
+        # Let Adreno 506 idle down to min_pwrlevel 6 (133 MHz) by default so
+        # thermal throttling is never bypassed and idle power stays low;
+        # power-libperfmgr raises min_pwrlevel dynamically on EXPENSIVE_RENDERING.
 
         case "$soc_id" in
             "293" | "304" | "338" | "351")

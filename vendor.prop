@@ -29,7 +29,7 @@ vendor.audio.tunnel.encode=false
 vendor.audio.use.sw.alac.decoder=false
 vendor.audio.use.sw.ape.decoder=true
 vendor.audio_hal.period_size=192
-vendor.audio.read.wsatz.type=true
+vendor.audio.read.wsatz.type=false
 vendor.voice.conc.fallbackpath=deep-buffer
 vendor.voice.path.for.pcm.voip=true
 vendor.voice.playback.conc.disabled=true
@@ -49,10 +49,10 @@ vendor.audio.feature.incall_music.enable=false
 vendor.audio.feature.kpi_optimize.enable=false
 vendor.audio.feature.multi_voice_session.enable=true
 vendor.audio.feature.snd_mon.enable=true
-vendor.audio.feature.spkr_prot.enable=true
+vendor.audio.feature.spkr_prot.enable=false
 vendor.audio.feature.src_trkn.enable=true
-vendor.audio.feature.vbat.enable=true
-vendor.audio.feature.wsa.enable=true
+vendor.audio.feature.vbat.enable=false
+vendor.audio.feature.wsa.enable=false
 
 # Bluetooth
 persist.vendor.qcom.bluetooth.soc=pronto
@@ -95,8 +95,10 @@ debug.stagefright.omx_default_rank=0
 debug.stagefright.omx_default_rank.sw-audio=16
 vendor.vidc.disable.split.mode=1
 
-# Perf
-ro.vendor.extension_library=libqti-perfd-client.so
+# Power
+# Legacy MDSS fb0 does not expose idle_state sysfs; let power-libperfmgr
+# InteractionHandler apply timed INTERACTION boosts without open-error spam.
+vendor.powerhal.disp.idle_support=false
 
 # Radio
 # build60 B60-02: WiFi-only tablet, no modem. "none" makes

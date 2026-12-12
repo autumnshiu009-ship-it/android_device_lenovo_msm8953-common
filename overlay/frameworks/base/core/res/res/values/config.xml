@@ -304,7 +304,7 @@
          * The remote submix module "audio.r_submix.default" must be installed on the device.
          * The device must be provisioned with HDCP keys (for protected content).
     -->
-    <bool name="config_enableWifiDisplay">true</bool>
+    <bool name="config_enableWifiDisplay">false</bool>
 
     <!-- Indicate whether closing the lid causes the device to go to sleep and opening
          it causes the device to wake up.
@@ -316,7 +316,7 @@
          if the sensor HAL correctly handles the proximity sensor as a wake-up source.
          Otherwise, the device may fail to wake out of suspend reliably.
          The default is false. -->
-    <bool name="config_suspendWhenScreenOffDueToProximity">true</bool>
+    <bool name="config_suspendWhenScreenOffDueToProximity">false</bool>
 
     <!-- build60 B60-02: WiFi-only, no SIM/modem/IMS. -->
     <!-- Is the device capable of hot swapping an UICC Card -->
@@ -401,7 +401,7 @@
     <bool name="config_device_wfc_ims_available">false</bool>
 
     <!-- Whether device supports double tap to wake -->
-    <bool name="config_supportDoubleTapWake">true</bool>
+    <bool name="config_supportDoubleTapWake">false</bool>
 
      <!-- Boolean indicating if current platform supports HFP inband ringing -->
      <bool name="config_bluetooth_hfp_inband_ringing_support">true</bool>
@@ -417,7 +417,7 @@
     </string-array>
 
     <!-- Should the pinner service pin the Camera application? -->
-    <bool name="config_pinnerCameraApp">true</bool>
+    <bool name="config_pinnerCameraApp">false</bool>
 
     <!-- Should the pinner service pin the Home application? -->
     <bool name="config_pinnerHomeApp">true</bool>
@@ -456,18 +456,13 @@
     <bool name="config_allowAllRotations">true</bool>
 
     <!-- Flag indicating whether we should enable camera-based autorotate -->
-    <bool name="config_camera_autorotate">true</bool>
+    <bool name="config_camera_autorotate">false</bool>
 
     <!-- Disable lockscreen rotation by default -->
     <bool name="config_enableLockScreenRotation">true</bool>
 
-    <!-- build62 P1-5: reserve 48 MB for the page allocator. AMS
-         ProcessList derives extra_free_kbytes from this resource and writes
-         sys.sysctl.extra_free_kbytes, so this is the only setting that is not
-         overwritten at runtime (build60 wrote 32768 in post_boot and AMS
-         replaced it with 27000). A/B: 40960 / 49152 / 65536; -1 restores the
-         AMS default (~27000). -->
-    <integer name="config_extraFreeKbytesAbsolute">49152</integer>
+    <!-- build73: reserve 32 MB for page allocator (balanced for 3 GB RAM). -->
+    <integer name="config_extraFreeKbytesAbsolute">32768</integer>
 
     <!-- build59: Via (mark.via) is the only browser; grant it the browser role
          by default. Jelly is removed at its source in
