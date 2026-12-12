@@ -498,8 +498,11 @@ PRODUCT_COPY_FILES += \
 # (LineageOS 22.2 no longer ships vendor.lineage.trust@1.0-service)
 
 # USB HAL
+# TB-8703F uses Micro-USB (no Type-C / dual_role_usb nodes); use LineageOS
+# 1.3-basic HAL so UsbPortManager reports a UFP/DEVICE port and Android 15
+# Settings USB Preferences (MTP/PTP/RNDIS/MIDI) stay selectable when connected.
 PRODUCT_PACKAGES += \
-    android.hardware.usb@1.0-service
+    android.hardware.usb@1.3-service.basic
 
 # vndservicemanager
 PRODUCT_PACKAGES += \

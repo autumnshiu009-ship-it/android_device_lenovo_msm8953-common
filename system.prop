@@ -118,6 +118,13 @@ debug.sf.predict_hwc_composition_strategy=1
 ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 ro.surface_flinger.max_virtual_display_dimension=4096
+# build75: enable dynamic 60/90 Hz idle drop (3s idle -> 60 Hz, instant touch -> 90 Hz for >=3s),
+# disable per-layer heuristic FPS mis-detection, and debounce non-idle 90 -> 60 Hz physical
+# downgrades by 2s to eliminate Douyin 0.3s ping-pong VFP flicker.
+ro.surface_flinger.use_content_detection_for_refresh_rate=false
+ro.surface_flinger.set_idle_timer_ms=3000
+ro.surface_flinger.set_touch_timer_ms=3000
+debug.sf.refresh_rate_downgrade_delay_ms=2000
 
 # System
 # build70: removed legacy LOS20 persist.sys.binary_xml=false so Android 15 uses
