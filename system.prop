@@ -102,15 +102,18 @@ vendor.display.disable_scaler=1
 ro.build.shutdown_timeout=2
 
 # SurfaceFlinger
-# build62 P0-2: restore the 3-buffer client composition cache and HWC
-# composition prediction. build60 had both at their non-default (disabled)
-# values. A/B each prop separately: cache 0/1, predict 1/0, and
-# vendor.display.disable_skip_validate removed/present (vendor.prop).
-debug.sf.disable_client_composition_cache=0
+# build80: restore the legacy SDM450 HWC2 safety switches. The build62
+# cache/prediction/skip-validate combination caused block flicker on the
+# notification shade (the panel updates in thirds). Keep the pre-build62
+# values that are known not to tear on this HWC2.
+debug.sf.disable_client_composition_cache=1
+# build80: legacy SDM450 HWC2 DEVICE composition tears in thirds with some apps
+# (Sonify) under the notification shade. Force the stable GPU composition path.
+debug.sf.force_client_composition=1
 # build70: removed stale 60Hz hardcoded early_*_phase_offset_ns overrides;
 # Android 15 SurfaceFlinger auto-derives phase offsets for 90Hz (11.1ms period).
 debug.sf.enable_transaction_tracing=false
-debug.sf.predict_hwc_composition_strategy=1
+debug.sf.predict_hwc_composition_strategy=0
 ro.surface_flinger.force_hwc_copy_for_virtual_displays=true
 ro.surface_flinger.max_frame_buffer_acquired_buffers=3
 ro.surface_flinger.max_virtual_display_dimension=4096
