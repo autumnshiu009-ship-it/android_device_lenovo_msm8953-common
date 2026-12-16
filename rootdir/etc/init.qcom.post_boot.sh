@@ -556,11 +556,15 @@ function configure_zram_parameters() {
     # For 1GB Go device, size = 768MB, set same for Non-Go.
     # For 2GB Go device, size = 1536MB, set same for Non-Go.
     # For >2GB Non-Go devices, size = 50% of RAM size. Limit the size to 4GB.
+    # P8 3GB tier: use 2048MB (~66%) ZRAM to give 3GB devices more swap
+    # headroom for the larger Android 15 working set.
 
     let RamSizeGB="( $MemTotal / 1048576 ) + 1"
     diskSizeUnit=M
     if [ $RamSizeGB -le 2 ]; then
         let zRamSizeMB="( $RamSizeGB * 1024 ) * 3 / 4"
+    elif [ $RamSizeGB -eq 3 ]; then
+        let zRamSizeMB=2048
     else
         let zRamSizeMB="( $RamSizeGB * 1024 ) / 2"
     fi
