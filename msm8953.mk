@@ -200,9 +200,12 @@ PRODUCT_PACKAGES += \
     libcamshim
 
 # Cgroup and task_profiles
+# Custom vendor profiles: keep the legacy 4.9 v1 controllers (blkio/cpu/cpuset/
+# memory/schedtune) usable while exposing the cgroup v2 hierarchy at
+# /sys/fs/cgroup with the freezer file (cgroup.freeze) used by CachedAppOptimizer.
 PRODUCT_COPY_FILES += \
-    system/core/libprocessgroup/profiles/cgroups_28.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
-    system/core/libprocessgroup/profiles/task_profiles_28.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
+    $(LOCAL_PATH)/configs/cgroups.json:$(TARGET_COPY_OUT_VENDOR)/etc/cgroups.json \
+    $(LOCAL_PATH)/configs/task_profiles.json:$(TARGET_COPY_OUT_VENDOR)/etc/task_profiles.json
 
 # ConfigStore
 PRODUCT_PACKAGES += \

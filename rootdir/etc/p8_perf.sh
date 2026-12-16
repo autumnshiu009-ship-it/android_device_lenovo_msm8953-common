@@ -1,29 +1,29 @@
 #!/system/bin/sh
-# build60/build62: one-shot performance defaults.
+# build60/build62/current: one-shot performance defaults.
 #
-# Runs once at sys.boot_completed=1. The marker (Settings.Global.p8_perf_done_v2,
-# plus /data/local/tmp/p8_perf_done_v2) makes sure the defaults are applied only
+# Runs once at sys.boot_completed=1. The marker (Settings.Global.p8_perf_done_v3,
+# plus /data/local/tmp/p8_perf_done_v3) makes sure the defaults are applied only
 # on the first boot after a factory reset / dirty flash and never override the
-# user's later choices. build62 bumps the marker from p8_perf_done to
-# p8_perf_done_v2 so a dirty flash over build60 actually runs the new freezer
-# fix; every value is still guarded by its current setting.
+# user's later choices. The v3 marker makes a dirty flash re-run the freezer
+# setup after the kernel gained cgroup v2 freezer + BINDER_FREEZE support; every
+# value is still guarded by its current setting.
 #
 # B60-03: window/transition animation scales are already 50% from the
 #         SettingsProvider overlay defaults on a fresh database; the script
 #         only fills in animator_duration_scale (which has no default
 #         resource) and covers dirty flashes.
-# B60-07/build62 P1-7: max_cached_processes=32; cached_apps_freezer is written
-#         to the literal "disabled" because this 4.9 kernel only has cgroup v1
-#         freezer and the enabled value caused repeated failed freeze/binder
-#         calls.
+# B60-07/build62 P1-7: max_cached_processes=32; cached_apps_freezer is now
+#         enabled again because the kernel has the cgroup v2 freezer and
+#         BINDER_FREEZE ioctl backported, and the vendor task_profiles maps
+#         Frozen/Unfrozen to cgroup2's cgroup.freeze.
 # B60-06: best-effort `pm compile -m speed` for Via (system app); the three
 #         startup preinstalled user apps are compiled by p8_preinstall.sh after
 #         they are installed. If the shell UID is denied by the ART service,
 #         the log line records it and the manual command in the report is used.
 
 TAG=p8_perf
-MARKER_KEY=p8_perf_done_v2
-MARKER_FILE=/data/local/tmp/p8_perf_done_v2
+MARKER_KEY=p8_perf_done_v3
+MARKER_FILE=/data/local/tmp/p8_perf_done_v3
 
 PATH=/system/bin:/system/xbin
 export PATH
@@ -62,21 +62,24 @@ for key in window_animation_scale transition_animation_scale animator_duration_s
     fi
 done
 
-# B60-07/build62 P1-7: cached process limit; freezer must be literally
-# "disabled" on this kernel. build60 wrote "enabled", but Linux 4.9 only has
-# cgroup v1 freezer and logcat showed repeated "Failed to apply Frozen process
-# profile" / binder -32; the setting was a no-op with overhead. Write only if
-# the current value is not already "disabled" (v2 runs once, so a user's later
-# choice on a newer kernel is not overwritten on every boot).
+# B60-07/build62 P1-7: cached process limit; enable Cached Apps Freezer now
+# that the kernel has cgroup v2 freezer and BINDER_FREEZE. Write only if the
+# current value is not already what we want; the marker prevents overriding a
+# user's later choice on every boot.
 cur=$(/system/bin/settings get --user 0 global activity_manager_constants 2>/dev/null)
 if [ "$cur" = "null" ] || [ -z "$cur" ]; then
     /system/bin/settings put --user 0 global activity_manager_constants \
         "max_cached_processes=32"
 fi
 cur=$(/system/bin/settings get --user 0 global cached_apps_freezer 2>/dev/null)
-if [ "$cur" != "disabled" ]; then
-    /system/bin/settings put --user 0 global cached_apps_freezer disabled
+if [ "$cur" != "enabled" ]; then
+    /system/bin/settings put --user 0 global cached_apps_freezer enabled
 fi
+# Best effort: also set the DeviceConfig native_boot flag used by
+# CachedAppOptimizer.updateUseFreezer(); the Settings value above is enough to
+# enable the freezer, so ignore failures if shell lacks device_config access.
+/system/bin/cmd device_config put activity_manager_native_boot use_freezer true \
+    >/dev/null 2>&1 || true
 
 # B60-06: dex2oat Via once (best effort; ART service may require root).
 /system/bin/pm compile -m speed -f mark.via >/dev/null 2>&1 \
