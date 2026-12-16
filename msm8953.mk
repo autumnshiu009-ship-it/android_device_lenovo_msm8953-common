@@ -230,8 +230,7 @@ PRODUCT_PACKAGES += \
     vendor.qti.hardware.display.mapper@2.0.vendor
 
 # build78: keep the stock Lenovo P8 Dolby DAP (DMS service + dax-default +
-# P8Dolby UI).  Agent DSP lives in device/lenovo/msm8953-common/agent_dsp
-# as an optional branch and is intentionally not included in this package.
+# P8Dolby UI).
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
 
