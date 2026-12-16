@@ -384,13 +384,21 @@ PRODUCT_COPY_FILES += \
 # p8-performance-plan.md; A/B against build59 with
 # `logcat -b events -s am_kill` and `dumpsys meminfo` before keeping).
 # zram itself is switched to lz4 in init.qcom.post_boot.sh.
+# Stage 3 memory tuning: lower ART heap target utilization and enable
+# per-app memcg (v1 /dev/memcg descriptor is present in configs/cgroups.json)
+# so lmkd and AMS can use per-process memory.stat. The ART madvise size caps
+# are overridden at runtime in init_msm8953.cpp because runtime_libart.mk
+# defines them as non-optional PRODUCT_SYSTEM_PROPERTIES (duplicates fail
+# post_process_props).
 PRODUCT_PROPERTY_OVERRIDES += \
     ro.lmk.swap_free_low_percentage=20 \
     ro.lmk.thrashing_limit=60 \
     ro.lmk.kill_heaviest_task=true \
     ro.lmk.psi_partial_stall_ms=100 \
     ro.lmk.psi_complete_stall_ms=700 \
-    ro.lmk.swap_util_max=90
+    ro.lmk.swap_util_max=90 \
+    dalvik.vm.heaptargetutilization=0.8 \
+    ro.config.per_app_memcg=true
 
 # IPA Manager (active on MSM8953 LTE TB-8703N; stopped on APQ8053 TB-8703F in init.p8.rc)
 PRODUCT_PACKAGES += \

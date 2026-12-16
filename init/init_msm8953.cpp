@@ -53,13 +53,14 @@ void check_device()
     if (sys.totalram > 2048ull * 1024 * 1024) {
         // 3GB/4GB RAM (TB-8703F / TB-8703N)
         heapgrowthlimit = "256m";
-        heaptargetutilization = "0.6";
+        // Stage 3 memory tuning: keep more free heap headroom.
+        heaptargetutilization = "0.8";
         heapminfree = "8m";
         heapmaxfree = "16m";
     } else {
         // from phone-xhdpi-2048-dalvik-heap.mk
         heapgrowthlimit = "192m";
-        heaptargetutilization = "0.75";
+        heaptargetutilization = "0.8";
         heapminfree = "512k";
         heapmaxfree = "8m";
    }
@@ -136,4 +137,12 @@ void vendor_load_properties()
     property_override("dalvik.vm.heaptargetutilization", heaptargetutilization);
     property_override("dalvik.vm.heapminfree", heapminfree);
     property_override("dalvik.vm.heapmaxfree", heapmaxfree);
+    // Stage 3 memory tuning: cap ART MADV_WILLNEED read-ahead for
+    // odex/vdex/art files. runtime_libart.mk sets these as non-optional
+    // PRODUCT_SYSTEM_PROPERTIES, so they cannot be overridden in build.prop
+    // without a duplicate-property error; override them at boot before zygote
+    // starts instead.
+    property_override("dalvik.vm.madvise.vdexfile.size", "26214400");
+    property_override("dalvik.vm.madvise.odexfile.size", "52428800");
+    property_override("dalvik.vm.madvise.artfile.size", "26214400");
 }
