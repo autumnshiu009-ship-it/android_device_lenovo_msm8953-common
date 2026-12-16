@@ -229,20 +229,9 @@ PRODUCT_PACKAGES += \
     vendor.display.config@1.0.vendor \
     vendor.qti.hardware.display.mapper@2.0.vendor
 
-# build60 B60-01 / build66: Dolby and AudioFX status.
-# build66 restores the Dolby DMS HAL service, the dax-default.xml tuning and
-# the audio_effects.xml <postprocess> hook (see the copy rule below and
-# vendor/lenovo/msm8953-common/msm8953-common-vendor.mk, which also ships the
-# v33 libstagefright_foundation compat library libdlbdsservice.so needs).
-# AudioFX stays excluded (TARGET_EXCLUDES_AUDIOFX := true above). The
-# MotoDolbyV3 / daxService client APKs stay out: no UI and no idle client load.
-# The DMS HIDL libraries themselves stay because libdlbdsservice.so has a
-# DT_NEEDED on vendor.dolby.hardware.dms@1.0.so, and libstagefrightdolby
-# (decoder) stays.
-# See vendor/lenovo/msm8953-common/msm8953-common-vendor.mk and vendor.prop.
-
-# build66: Dolby DAP speaker tuning restored (DMS service + postprocess dap).
-# MotoDolbyV3/daxService client APKs stay out: no UI and no idle client load.
+# build78: keep the stock Lenovo P8 Dolby DAP (DMS service + dax-default +
+# P8Dolby UI).  Agent DSP lives in device/lenovo/msm8953-common/agent_dsp
+# as an optional branch and is intentionally not included in this package.
 PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/configs/dolby/dax-default.xml:$(TARGET_COPY_OUT_VENDOR)/etc/dolby/dax-default.xml
 
@@ -275,6 +264,10 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl:64 \
     android.hardware.gatekeeper@1.0-service
+
+# Dolby control UI (lightweight, no persistent service)
+PRODUCT_PACKAGES += \
+    P8Dolby
 
 # GPS & Network Location Provider
 PRODUCT_PACKAGES += \

@@ -4,3 +4,8 @@ allow platform_app hal_alarm_qti_hwservice:hwservice_manager find;
 # Dolby
 allow platform_app hal_dms_hwservice:hwservice_manager find;
 allow platform_app hal_dms_default:binder { call transfer };
+
+# Exercised by P8Dolby (org.p8.dolby): platform-signed settings app that
+# opens the DAP AudioEffect for short-lived control sessions.  The effect
+# itself runs in audioserver (standard appdomain -> audioserver path), while
+# these two rules keep the direct IDms HAL path available for future use.

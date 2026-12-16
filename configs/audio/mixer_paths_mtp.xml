@@ -1074,6 +1074,7 @@
         <ctl name="RDAC2 MUX" value="RX2" />
         <ctl name="HPHL" value="Switch" />
         <ctl name="HPHR" value="Switch" />
+        <ctl name="Ext Spk Switch" value="Off" />
 	<ctl name="RX1 Digital Volume" value="77" />
         <ctl name="RX2 Digital Volume" value="77" />
     </path>
@@ -1139,6 +1140,7 @@
         <ctl name="RDAC2 MUX" value="RX2" />
         <ctl name="HPHL" value="Switch" />
         <ctl name="HPHR" value="Switch" />
+        <ctl name="Ext Spk Switch" value="Off" />
 	    <ctl name="RX1 Digital Volume" value="80" />
         <ctl name="RX2 Digital Volume" value="80" />
     </path>

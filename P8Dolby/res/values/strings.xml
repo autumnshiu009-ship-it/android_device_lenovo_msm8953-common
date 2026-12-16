@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">杜比全景声</string>
+    <string name="app_subtitle">联想 P8 原厂调音 · DAX3 引擎</string>
+    <string name="master_title">启用杜比音效</string>
+    <string name="master_summary">关闭后音乐输出将旁路杜比处理；本界面只在打开时短暂连接引擎，不常驻后台。</string>
+
+    <string name="section_profile">音效模式</string>
+    <string name="profile_dynamic">动态</string>
+    <string name="profile_movie">电影</string>
+    <string name="profile_music">音乐</string>
+    <string name="profile_game">游戏</string>
+    <string name="profile_custom">自定义</string>
+
+    <string name="section_enhance">音效增强</string>
+    <string name="dialog_title">对话增强</string>
+    <string name="dialog_amount">增强强度</string>
+    <string name="bass_title">低音增强</string>
+    <string name="surround_title">环绕虚拟器</string>
+    <string name="leveler_title">音量均衡</string>
+
+    <string name="section_eq">图形均衡器</string>
+    <string name="geq_title">启用图形均衡器</string>
+    <string name="geq_hint">拖动任一频段会自动切换到「自定义」预设；增益范围 ±12 dB。</string>
+    <string name="reset">恢复默认</string>
+
+    <string name="status_connected">已连接杜比 DAX3 引擎（临时会话）。</string>
+    <string name="status_failed">无法连接杜比引擎，请确认 vendor.dolby.hardware.dms@1.0-service 正在运行。</string>
+
+    <string name="tile_label">杜比音效</string>
+
+    <string name="geq_preset_flat">平直</string>
+    <string name="geq_preset_bass">低音增强</string>
+    <string name="geq_preset_vocal">人声</string>
+    <string name="geq_preset_rock">摇滚</string>
+    <string name="geq_preset_custom">自定义</string>
+</resources>
