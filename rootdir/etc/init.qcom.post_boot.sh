@@ -761,7 +761,10 @@ else
               *)
                 #Set PPR parameters for all other targets.
                 echo $set_almk_ppr_adj > /sys/module/process_reclaim/parameters/min_score_adj
-                echo 1 > /sys/module/process_reclaim/parameters/enable_process_reclaim
+                # p8: keep the legacy QCOM process_reclaim disabled; userspace
+                # CachedAppOptimizer now performs active compaction via
+                # MADV_COLD/MADV_PAGEOUT + process_madvise.
+                echo 0 > /sys/module/process_reclaim/parameters/enable_process_reclaim
                 echo 50 > /sys/module/process_reclaim/parameters/pressure_min
                 echo 70 > /sys/module/process_reclaim/parameters/pressure_max
                 echo 30 > /sys/module/process_reclaim/parameters/swap_opt_eff
@@ -780,6 +783,9 @@ else
         # has open/write on sysfs_process_reclaim but no getattr, so no `[ -f ]`
         # guard. A/B alternative: disable PPR (echo 0 > enable_process_reclaim).
         echo 606 > /sys/module/process_reclaim/parameters/min_score_adj
+        # p8: disable QCOM PPR so it does not compete with userspace
+        # CachedAppOptimizer compaction for the little A53 cores.
+        echo 0 > /sys/module/process_reclaim/parameters/enable_process_reclaim
     fi
 
     # Set allocstall_threshold to 0 for all targets.

@@ -80,6 +80,11 @@ fi
 # enable the freezer, so ignore failures if shell lacks device_config access.
 /system/bin/cmd device_config put activity_manager_native_boot use_freezer true \
     >/dev/null 2>&1 || true
+# Enable CachedAppOptimizer active compaction (MADV_COLD/PAGEOUT through
+# process_madvise). Default is true, but pin it explicitly when shell is
+# allowed to write DeviceConfig.
+/system/bin/cmd device_config put activity_manager use_compaction true \
+    >/dev/null 2>&1 || log_msg "device_config use_compaction write failed"
 
 # B60-06: dex2oat Via once (best effort; ART service may require root).
 /system/bin/pm compile -m speed -f mark.via >/dev/null 2>&1 \
