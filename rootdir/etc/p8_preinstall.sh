@@ -190,6 +190,10 @@ fi
 install_apk() {
     apk="$PREINSTALL_DIR/$1"
     pkg="$2"
+    if [ ! -f "$apk" ]; then
+        log_msg "apk not bundled ($apk); skipping $pkg"
+        return 2
+    fi
     n=0
     while [ "$n" -lt 3 ]; do
         if /system/bin/pm install -r --user 0 "$apk"; then
@@ -234,7 +238,9 @@ for entry in $PACKAGES; do
         continue
     fi
 
-    if install_apk "$apk" "$pkg"; then
+    install_apk "$apk" "$pkg"
+    inst_rc=$?
+    if [ "$inst_rc" -eq 0 ]; then
         installed_any=1
         if pkg_installed "$pkg"; then
             set_pkg_marker "$pkg" || rc=1
@@ -242,6 +248,8 @@ for entry in $PACKAGES; do
             log_msg "package missing after install: $pkg; marker not set"
             rc=1
         fi
+    elif [ "$inst_rc" -eq 2 ]; then
+        set_pkg_marker "$pkg" || rc=1
     else
         rc=1
     fi

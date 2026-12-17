@@ -64,11 +64,17 @@ $(DSP_MOUNT_POINT):
 
 ALL_DEFAULT_INSTALLED_MODULES += $(FIRMWARE_MOUNT_POINT) $(DSP_MOUNT_POINT)
 
-# build62 P0-3: the IMS APK (ims.apk) is removed from the WiFi-only image.
-# Do not create /system_ext/priv-app/ims/lib/arm64 with dead libimscamera_jni /
-# libimsmedia_jni symlinks; the IMS JNI libraries remain in
-# /system_ext/lib64 for the (absent) APK only, and no process consumes them.
-# (Previously this block created an empty ims app directory.)
+# build76: unified TB-8703F/TB-8703N restores ims.apk (android_app_import
+# without embedded JNI libs), so recreate its JNI symlinks to /system_ext/lib64.
+IMS_LIBS := libimscamera_jni.so libimsmedia_jni.so
+IMS_SYMLINKS := $(addprefix $(TARGET_OUT_SYSTEM_EXT_PRIV_APPS)/ims/lib/arm64/,$(notdir $(IMS_LIBS)))
+$(IMS_SYMLINKS): $(LOCAL_INSTALLED_MODULE)
+	@echo "IMS lib link: $@"
+	@mkdir -p $(dir $@)
+	@rm -rf $@
+	$(hide) ln -sf /system_ext/lib64/$(notdir $@) $@
+
+ALL_DEFAULT_INSTALLED_MODULES += $(IMS_SYMLINKS)
 
 RFS_MSM_ADSP_SYMLINKS := $(TARGET_OUT_VENDOR)/rfs/msm/adsp
 $(RFS_MSM_ADSP_SYMLINKS): $(LOCAL_INSTALLED_MODULE)

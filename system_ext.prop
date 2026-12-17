@@ -2,7 +2,5 @@
 # system_ext.prop for lenovo_msm8953
 #
 
-# DPM
-# build70: disabled for WiFi-only P8 (DPM removed).
-persist.vendor.dpm.feature=0
+# DPM (enabled for LTE TB-8703N; overridden to 0 on APQ8053 TB-8703F in init_msm8953/init.p8.rc)
 persist.vendor.dpm.loglevel=0

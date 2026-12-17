@@ -55,6 +55,7 @@ on post-fs-data && property:ro.boot.baseband=apq
     setprop persist.data.netmgrd.qos.enable false
     setprop persist.vendor.data.mode disabled
     setprop persist.vendor.cne.feature 0
+    setprop persist.vendor.dpm.feature 0
     setprop persist.vendor.dpmhalservice.enable 0
     setprop persist.vendor.data.iwlan.enable false
     setprop persist.dbg.volte_avail_ovr 0

@@ -102,6 +102,7 @@ void configure_variant_by_baseband() {
         property_override("persist.data.netmgrd.qos.enable", "false");
         property_override("persist.vendor.data.mode", "disabled");
         property_override("persist.vendor.cne.feature", "0");
+        property_override("persist.vendor.dpm.feature", "0");
         property_override("persist.vendor.dpmhalservice.enable", "0");
         property_override("persist.vendor.data.iwlan.enable", "false");
         property_override("persist.dbg.volte_avail_ovr", "0");
