@@ -55,8 +55,8 @@ void check_device()
         heapgrowthlimit = "256m";
         // Stage 3 memory tuning: keep more free heap headroom.
         heaptargetutilization = "0.8";
-        heapminfree = "8m";
-        heapmaxfree = "16m";
+        heapminfree = "4m";
+        heapmaxfree = "8m";
     } else {
         // from phone-xhdpi-2048-dalvik-heap.mk
         heapgrowthlimit = "192m";

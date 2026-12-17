@@ -32,16 +32,14 @@ function 8953_sched_dcvs_eas()
     #governor settings
     echo 1 > /sys/devices/system/cpu/cpu0/online
     echo "schedutil" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
-    echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
-    echo 0 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
-    #set the hispeed_freq
-    # build60 B60-08: raise hispeed/input boost for snappier UI. Cost: idle
-    # power/heat +3-8%; revert to 1401600/85/0:1248000/120 if battery matters.
-    echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
+    echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
+    echo 20000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
+    echo 1689600 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
     echo 80 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
+    echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable
 
     echo "0:1401600" > /sys/module/cpu_boost/parameters/input_boost_freq
-    echo 200 > /sys/module/cpu_boost/parameters/input_boost_ms
+    echo 100 > /sys/module/cpu_boost/parameters/input_boost_ms
 }
 
 function 8917_sched_dcvs_eas()
@@ -610,12 +608,20 @@ function configure_read_ahead_kb_values() {
     # Set 128 for <= 3GB &
     # set 512 for >= 4GB targets.
     if [ $MemTotal -le 3145728 ]; then
-        # build60 B60-11: 128 -> 256 KB read-ahead for the 3 GB eMMC.
-        echo 256 > /sys/block/mmcblk0/bdi/read_ahead_kb
-        echo 256 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
+        # build83: 128 KB read-ahead + low-latency eMMC queue tuning for 3 GB RAM
+        echo 128 > /sys/block/mmcblk0/bdi/read_ahead_kb
         for dm in $dmpts; do
-            echo 256 > $dm
+            echo 128 > $dm
         done
+        echo 0 > /sys/block/mmcblk0/queue/iostats
+        echo 64 > /sys/block/mmcblk0/queue/nr_requests
+        echo 2 > /sys/block/mmcblk0/queue/rq_affinity
+        if [ -f /sys/block/mmcblk0/queue/iosched/low_latency ]; then
+            echo 1 > /sys/block/mmcblk0/queue/iosched/low_latency
+        fi
+        if [ -f /sys/block/mmcblk0/queue/iosched/slice_idle ]; then
+            echo 0 > /sys/block/mmcblk0/queue/iosched/slice_idle
+        fi
     else
         echo 512 > /sys/block/mmcblk0/bdi/read_ahead_kb
         echo 512 > /sys/block/mmcblk0rpmb/bdi/read_ahead_kb
@@ -2002,7 +2008,7 @@ case "$target" in
             "293" | "304" | "338" | "351")
 
                 #init task load, restrict wakeups to preferred cluster
-                echo 15 > /proc/sys/kernel/sched_init_task_load
+                echo 15 > /proc/sys/kernel/sched_initial_task_util
 
                 for devfreq_gov in /sys/class/devfreq/qcom,mincpubw*/governor
                 do
@@ -2032,14 +2038,6 @@ case "$target" in
                     do
                         echo 1600 > $cpu_idle_mbps
                     done
-                    for cpu_low_power_delay in /sys/class/devfreq/soc:qcom,cpubw/bw_hwmon/low_power_delay
-                    do
-                        echo 20 > $cpu_low_power_delay
-                    done
-                    for cpu_low_power_io_percent in /sys/class/devfreq/soc:qcom,cpubw/bw_hwmon/low_power_io_percent
-                    do
-                        echo 34 > $cpu_low_power_io_percent
-                    done
                     for cpu_mbps_zones in /sys/class/devfreq/soc:qcom,cpubw/bw_hwmon/mbps_zones
                     do
                         echo "1611 3221 5859 6445 7104" > $cpu_mbps_zones
@@ -2056,11 +2054,6 @@ case "$target" in
                     do
                         echo 1611 > $cpu_min_freq
                     done
-                done
-
-                for gpu_bimc_io_percent in /sys/class/devfreq/soc:qcom,gpubw/bw_hwmon/io_percent
-                do
-                    echo 40 > $gpu_bimc_io_percent
                 done
 
                 # disable thermal & BCL core_control to update interactive gov settings

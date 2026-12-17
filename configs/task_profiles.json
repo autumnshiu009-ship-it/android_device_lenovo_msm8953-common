@@ -132,6 +132,14 @@
             "Controller": "schedtune",
             "Path": "background"
           }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "cpuset",
+            "Path": "background"
+          }
         }
       ]
     },

@@ -23,7 +23,9 @@ import java.util.List;
 import java.util.Locale;
 import java.util.concurrent.ConcurrentHashMap;
 import java.util.concurrent.ExecutorService;
-import java.util.concurrent.Executors;
+import java.util.concurrent.LinkedBlockingQueue;
+import java.util.concurrent.ThreadPoolExecutor;
+import java.util.concurrent.TimeUnit;
 
 final class P8GeocodeProvider extends GeocodeProviderBase {
     private static final String TAG = "P8GeocodeProvider";
@@ -42,7 +44,14 @@ final class P8GeocodeProvider extends GeocodeProviderBase {
         }
     }
 
-    private final ExecutorService mExecutor = Executors.newFixedThreadPool(2);
+    private final ExecutorService mExecutor = createExecutor();
+
+    private static ExecutorService createExecutor() {
+        ThreadPoolExecutor exec = new ThreadPoolExecutor(
+                2, 2, 60L, TimeUnit.SECONDS, new LinkedBlockingQueue<>());
+        exec.allowCoreThreadTimeOut(true);
+        return exec;
+    }
     private final ConcurrentHashMap<String, CachedAddress> mReverseCache =
             new ConcurrentHashMap<>();
 

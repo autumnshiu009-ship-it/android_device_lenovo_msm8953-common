@@ -389,7 +389,6 @@ PRODUCT_PROPERTY_OVERRIDES += \
     ro.lmk.psi_partial_stall_ms=100 \
     ro.lmk.psi_complete_stall_ms=700 \
     ro.lmk.swap_util_max=90 \
-    dalvik.vm.heaptargetutilization=0.8 \
     ro.config.per_app_memcg=true
 
 # IPA Manager (active on MSM8953 LTE TB-8703N; stopped on APQ8053 TB-8703F in init.p8.rc)
@@ -496,6 +495,11 @@ PRODUCT_PACKAGES += \
     
 # Speed profile services and wifi-service to reduce RAM and storage
 PRODUCT_SYSTEM_SERVER_COMPILER_FILTER := speed-profile
+WITH_DEXPREOPT_DEBUG_INFO := false
+USE_DEX2OAT_DEBUG := false
+PRODUCT_DEXPREOPT_SPEED_APPS += \
+    SystemUI \
+    Launcher3QuickStep
 
 # Tablet features
 PRODUCT_COPY_FILES += \

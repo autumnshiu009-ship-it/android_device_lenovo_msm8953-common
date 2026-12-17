@@ -27,11 +27,12 @@ import java.util.concurrent.TimeUnit;
 
 final class P8NetworkLocationProvider extends LocationProviderBase {
     private static final String TAG = "P8NetworkLocation";
-    private static final long MIN_INTERVAL_MS = 5_000L;
+    private static final long MIN_INTERVAL_MS = 15_000L;
     private static final long RETRY_BACKOFF_MS = 15_000L;
-    private static final long MAX_SCAN_AGE_MS = 60_000L;
+    private static final long MAX_RETRY_BACKOFF_MS = 300_000L;
+    private static final long MAX_SCAN_AGE_MS = 120_000L;
     private static final long MAX_FALLBACK_SCAN_AGE_MS = 10L * 60L * 1000L;
-    private static final long SCAN_TRIGGER_COOLDOWN_MS = 30_000L;
+    private static final long SCAN_TRIGGER_COOLDOWN_MS = 120_000L;
 
     private static final ProviderProperties PROPERTIES = new ProviderProperties.Builder()
             .setHasNetworkRequirement(true)
@@ -60,14 +61,17 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
     private volatile long mFixCount;
     private volatile String mLastSource = "none";
     private volatile boolean mActive;
+    private int mConsecutiveFailures;
 
     P8NetworkLocationProvider(@NonNull Context context) {
         super(context, TAG, PROPERTIES);
         mContext = context.getApplicationContext();
-        registerNetworkCallback();
     }
 
     private void registerNetworkCallback() {
+        if (mNetworkCallback != null) {
+            return;
+        }
         ConnectivityManager cm = mContext.getSystemService(ConnectivityManager.class);
         if (cm == null) {
             return;
@@ -86,6 +90,18 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
             mNetworkCallback = cb;
         } catch (Throwable t) {
             Log.w(TAG, "registerDefaultNetworkCallback failed: " + t.getMessage());
+        }
+    }
+
+    private void unregisterNetworkCallback() {
+        ConnectivityManager cm = mContext.getSystemService(ConnectivityManager.class);
+        ConnectivityManager.NetworkCallback cb = mNetworkCallback;
+        if (cm != null && cb != null) {
+            try {
+                cm.unregisterNetworkCallback(cb);
+            } catch (Throwable ignored) {
+            }
+            mNetworkCallback = null;
         }
     }
 
@@ -115,10 +131,14 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
             }
             if (!request.isActive()) {
                 mActive = false;
+                mConsecutiveFailures = 0;
+                unregisterNetworkCallback();
                 Log.d(TAG, "Provider request deactivated");
                 return;
             }
             mActive = true;
+            mConsecutiveFailures = 0;
+            registerNetworkCallback();
             long intervalMs = Math.max(MIN_INTERVAL_MS, request.getIntervalMillis());
             Log.d(TAG, "Provider request active, interval=" + intervalMs + "ms");
             mScheduledTask = mExecutor.scheduleWithFixedDelay(
@@ -146,15 +166,7 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
     }
 
     void shutdown() {
-        ConnectivityManager cm = mContext.getSystemService(ConnectivityManager.class);
-        ConnectivityManager.NetworkCallback cb = mNetworkCallback;
-        if (cm != null && cb != null) {
-            try {
-                cm.unregisterNetworkCallback(cb);
-            } catch (Throwable ignored) {
-            }
-            mNetworkCallback = null;
-        }
+        unregisterNetworkCallback();
         synchronized (mLock) {
             mActive = false;
             if (mScheduledTask != null) {
@@ -190,10 +202,14 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
             if (result == null) {
                 Log.w(TAG, "No location fix available (observedAps=" + aps.size() + ")");
                 if (mLastLocation == null) {
-                    scheduleImmediateRetry(RETRY_BACKOFF_MS);
+                    int shift = Math.min(mConsecutiveFailures, 5);
+                    mConsecutiveFailures++;
+                    long delayMs = Math.min(RETRY_BACKOFF_MS << shift, MAX_RETRY_BACKOFF_MS);
+                    scheduleImmediateRetry(delayMs);
                 }
                 return;
             }
+            mConsecutiveFailures = 0;
 
             Location loc = new Location(LocationManager.NETWORK_PROVIDER);
             loc.setLatitude(result.latitude);

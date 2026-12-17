@@ -77,6 +77,11 @@ on post-fs-data && property:ro.boot.baseband=apq
     stop dpmd
 
 on property:sys.boot_completed=1
+    # build83: bound dirty writeback to prevent 300MB+ eMMC fsync stalls
+    write /proc/sys/vm/dirty_background_bytes 16777216
+    write /proc/sys/vm/dirty_bytes 67108864
+    write /proc/sys/vm/dirty_writeback_centisecs 300
+    write /proc/sys/vm/dirty_expire_centisecs 1500
     start p8-preinstall
     start p8-perf
     # Replaced / removed QTI daemons stay stopped on all variants.
