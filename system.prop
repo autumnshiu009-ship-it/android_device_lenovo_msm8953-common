@@ -158,9 +158,9 @@ ro.surface_flinger.max_virtual_display_dimension=4096
 # disable per-layer heuristic FPS mis-detection, and debounce non-idle 90 -> 60 Hz physical
 # downgrades by 2s to eliminate Douyin 0.3s ping-pong VFP flicker.
 ro.surface_flinger.use_content_detection_for_refresh_rate=false
-ro.surface_flinger.set_idle_timer_ms=3000
-ro.surface_flinger.set_touch_timer_ms=3000
-debug.sf.refresh_rate_downgrade_delay_ms=2000
+ro.surface_flinger.set_idle_timer_ms=1200
+ro.surface_flinger.set_touch_timer_ms=1200
+debug.sf.refresh_rate_downgrade_delay_ms=1000
 # build83: treat touch-timer timeout as idle too. Video apps (e.g. Bilibili) keep drawing at every
 # vsync, which resets the platform idle timer and kept the panel at 90 Hz while watching; after
 # 3s without touch, drop to 60 Hz unless a layer explicitly votes a frame rate.
