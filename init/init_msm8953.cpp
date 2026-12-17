@@ -146,4 +146,8 @@ void vendor_load_properties()
     property_override("dalvik.vm.madvise.vdexfile.size", "26214400");
     property_override("dalvik.vm.madvise.odexfile.size", "52428800");
     property_override("dalvik.vm.madvise.artfile.size", "26214400");
+    // build83: runtime_libart.mk defaults minidebuginfo to true as non-optional
+    // PRODUCT_SYSTEM_PROPERTIES; disable it at boot instead of duplicating it in system.prop.
+    property_override("dalvik.vm.minidebuginfo", "false");
+    property_override("dalvik.vm.dex2oat-minidebuginfo", "false");
 }
