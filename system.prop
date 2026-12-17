@@ -161,6 +161,10 @@ ro.surface_flinger.use_content_detection_for_refresh_rate=false
 ro.surface_flinger.set_idle_timer_ms=3000
 ro.surface_flinger.set_touch_timer_ms=3000
 debug.sf.refresh_rate_downgrade_delay_ms=2000
+# build83: treat touch-timer timeout as idle too. Video apps (e.g. Bilibili) keep drawing at every
+# vsync, which resets the platform idle timer and kept the panel at 90 Hz while watching; after
+# 3s without touch, drop to 60 Hz unless a layer explicitly votes a frame rate.
+debug.sf.idle_on_touch_timeout=1
 
 # System
 # build70: removed legacy LOS20 persist.sys.binary_xml=false so Android 15 uses
