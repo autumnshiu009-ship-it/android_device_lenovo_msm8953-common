@@ -30,6 +30,7 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
     private static final long MIN_INTERVAL_MS = 5_000L;
     private static final long RETRY_BACKOFF_MS = 15_000L;
     private static final long MAX_SCAN_AGE_MS = 60_000L;
+    private static final long MAX_FALLBACK_SCAN_AGE_MS = 10L * 60L * 1000L;
     private static final long SCAN_TRIGGER_COOLDOWN_MS = 30_000L;
 
     private static final ProviderProperties PROPERTIES = new ProviderProperties.Builder()
@@ -246,8 +247,8 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
                     if (ageMs >= 0 && ageMs <= MAX_SCAN_AGE_MS) {
                         hasFreshScan = true;
                         aps.add(new AppleWlocClient.ObservedAp(sr.BSSID, sr.level));
-                    } else if (aps.size() < 16) {
-                        // Keep recent historical APs as fallback when scan is slightly older.
+                    } else if (ageMs >= 0 && ageMs <= MAX_FALLBACK_SCAN_AGE_MS && aps.size() < 16) {
+                        // Keep recent historical APs as fallback, but bound staleness to 10 minutes.
                         aps.add(new AppleWlocClient.ObservedAp(sr.BSSID, sr.level));
                     }
                 }

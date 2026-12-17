@@ -24,7 +24,6 @@ public final class DolbyEngine {
     private final Context mContext;
     private final DolbyController mController = new DolbyController();
 
-    private boolean mOpen;
     private boolean mStarting;
 
     private DolbyEngine(Context context) {
@@ -41,7 +40,7 @@ public final class DolbyEngine {
     /** Starts the one-shot background opener.  Safe to call from Application, receiver or UI. */
     public void start() {
         synchronized (this) {
-            if (mStarting || mOpen) {
+            if (mStarting || mController.isOpen()) {
                 return;
             }
             mStarting = true;
@@ -75,18 +74,18 @@ public final class DolbyEngine {
     }
 
     public synchronized boolean ensureOpen() {
-        if (mOpen) {
+        if (mController.isOpen()) {
             return true;
         }
-        mOpen = mController.open();
-        if (mOpen) {
+        boolean opened = mController.open();
+        if (opened) {
             Log.i(TAG, "Dolby DAP effect opened");
         }
-        return mOpen;
+        return opened;
     }
 
     public synchronized boolean isOpen() {
-        return mOpen;
+        return mController.isOpen();
     }
 
     public DolbyController controller() {
@@ -100,6 +99,15 @@ public final class DolbyEngine {
             return false;
         }
         state.apply(mController);
+        if (!mController.isOpen()) {
+            // AudioEffect died (e.g. audioserver restart); retry reopen once immediately.
+            if (ensureOpen()) {
+                state.apply(mController);
+                return mController.isOpen();
+            }
+            start();
+            return false;
+        }
         return true;
     }
 

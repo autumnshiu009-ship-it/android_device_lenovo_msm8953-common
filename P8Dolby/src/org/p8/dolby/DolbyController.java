@@ -57,16 +57,34 @@ public final class DolbyController implements AutoCloseable {
         if (mOpen) {
             return true;
         }
+        AudioEffect effect = null;
         try {
-            mEffect = new AudioEffect(AudioEffect.EFFECT_TYPE_NULL, DAP_IMPL_UUID, 0, 0);
-            mEffect.setEnabled(true);
+            effect = new AudioEffect(AudioEffect.EFFECT_TYPE_NULL, DAP_IMPL_UUID, 0, 0);
+            int rc = effect.setEnabled(true);
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "Dolby DAP effect died during open()");
+                releaseQuietly(effect);
+                return false;
+            }
+            mEffect = effect;
             mOpen = true;
             return true;
         } catch (Throwable t) {
             Log.e(TAG, "Unable to open Dolby DAP effect", t);
+            releaseQuietly(effect);
             mEffect = null;
             mOpen = false;
             return false;
+        }
+    }
+
+    private static void releaseQuietly(AudioEffect effect) {
+        if (effect != null) {
+            try {
+                effect.release();
+            } catch (Throwable t) {
+                Log.w(TAG, "release failed", t);
+            }
         }
     }
 
@@ -104,8 +122,15 @@ public final class DolbyController implements AutoCloseable {
             return;
         }
         setIntParam(P_DAP_ENABLE, enabled ? 1 : 0);
+        if (!mOpen) {
+            return;
+        }
         try {
-            mEffect.setEnabled(enabled);
+            int rc = mEffect.setEnabled(enabled);
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "setEnabled returned ERROR_DEAD_OBJECT, closing effect");
+                close();
+            }
         } catch (Throwable t) {
             Log.w(TAG, "setEnabled failed", t);
         }
@@ -213,7 +238,10 @@ public final class DolbyController implements AutoCloseable {
         }
         try {
             int rc = mEffect.setParameter(CMD_SET_PARAM, buf);
-            if (rc < 0 && rc != AudioEffect.ERROR_INVALID_OPERATION) {
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "setParameter returned ERROR_DEAD_OBJECT, closing effect");
+                close();
+            } else if (rc < 0 && rc != AudioEffect.ERROR_INVALID_OPERATION) {
                 Log.w(TAG, "setParameter(param=" + Integer.toHexString(paramId)
                         + ", profile=" + profile + ") rc=" + rc);
             }
@@ -230,6 +258,11 @@ public final class DolbyController implements AutoCloseable {
         int key = DAP_GET_BASE + (profile << 8) + (paramId << 16);
         try {
             int rc = mEffect.getParameter(key, buf);
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "getParameter returned ERROR_DEAD_OBJECT, closing effect");
+                close();
+                return null;
+            }
             if (rc < 0) {
                 return null;
             }
@@ -251,6 +284,11 @@ public final class DolbyController implements AutoCloseable {
         putInt(buf, 0, paramId);
         try {
             int rc = mEffect.getParameter(paramId + 5, buf);
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "getIntParam returned ERROR_DEAD_OBJECT, closing effect");
+                close();
+                return def;
+            }
             if (rc < 0) {
                 return def;
             }
@@ -270,7 +308,11 @@ public final class DolbyController implements AutoCloseable {
         o += putInt(buf, o, 1);
         putInt(buf, o, value);
         try {
-            mEffect.setParameter(CMD_SET_PARAM, buf);
+            int rc = mEffect.setParameter(CMD_SET_PARAM, buf);
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "setIntParam returned ERROR_DEAD_OBJECT, closing effect");
+                close();
+            }
         } catch (Throwable t) {
             Log.w(TAG, "setIntParam failed", t);
         }

@@ -81,6 +81,16 @@ final class AppleWlocClient {
         }
     }
 
+    private static final class WlocQueryResult {
+        final boolean reachable;
+        final Map<String, CachedAp> entries;
+
+        WlocQueryResult(boolean reachable, Map<String, CachedAp> entries) {
+            this.reachable = reachable;
+            this.entries = entries;
+        }
+    }
+
     private final ConcurrentHashMap<String, CachedAp> mApCache = new ConcurrentHashMap<>();
     private volatile FixResult mCachedIpFix;
     private volatile long mCachedIpExpiresAtMs;
@@ -117,9 +127,15 @@ final class AppleWlocClient {
             pruneCache(now);
         }
 
-        Map<String, CachedAp> results = queryWlocEndpoint(WLOC_CN_URL, bssids, now);
+        WlocQueryResult cnResult = queryWlocEndpoint(WLOC_CN_URL, bssids, now);
+        boolean reachable = cnResult.reachable;
+        Map<String, CachedAp> results = cnResult.entries;
         if (results.isEmpty()) {
-            results = queryWlocEndpoint(WLOC_GLOBAL_URL, bssids, now);
+            WlocQueryResult globalResult = queryWlocEndpoint(WLOC_GLOBAL_URL, bssids, now);
+            reachable |= globalResult.reachable;
+            if (!globalResult.entries.isEmpty()) {
+                results = globalResult.entries;
+            }
         }
 
         int foundValid = 0;
@@ -129,18 +145,23 @@ final class AppleWlocClient {
                 foundValid++;
             }
         }
-        // Negative-cache queried BSSIDs that had no entry so we don't hammer the server.
-        for (String mac : bssids) {
-            if (!results.containsKey(mac)) {
-                mApCache.put(mac, new CachedAp(false, 0, 0, 0, now + NEGATIVE_CACHE_TTL_MS));
+        // Only negative-cache missing BSSIDs when at least one endpoint actually responded HTTP 200;
+        // transient offline/DNS/timeout errors must not lock out nearby APs for 30 minutes.
+        if (reachable) {
+            for (String mac : bssids) {
+                if (!results.containsKey(mac)) {
+                    mApCache.put(mac, new CachedAp(false, 0, 0, 0, now + NEGATIVE_CACHE_TTL_MS));
+                }
             }
         }
-        Log.d(TAG, "WLOC queried " + bssids.size() + " BSSIDs -> " + foundValid + " located");
+        Log.d(TAG, "WLOC queried " + bssids.size() + " BSSIDs -> " + foundValid
+                + " located (reachable=" + reachable + ")");
     }
 
-    private Map<String, CachedAp> queryWlocEndpoint(
+    private WlocQueryResult queryWlocEndpoint(
             String endpointUrl, List<String> bssids, long now) {
         ConcurrentHashMap<String, CachedAp> out = new ConcurrentHashMap<>();
+        boolean reachable = false;
         HttpURLConnection conn = null;
         try {
             byte[] payload = buildWlocRequest(bssids);
@@ -161,12 +182,13 @@ final class AppleWlocClient {
             int code = conn.getResponseCode();
             if (code != HttpURLConnection.HTTP_OK) {
                 Log.w(TAG, "WLOC " + endpointUrl + " HTTP " + code);
-                return out;
+                return new WlocQueryResult(false, out);
             }
+            reachable = true;
 
             byte[] resp = readAllBytes(conn.getInputStream(), 131072);
             if (resp.length <= 10) {
-                return out;
+                return new WlocQueryResult(true, out);
             }
             parseWlocResponse(resp, 10, resp.length, now, out);
         } catch (IOException e) {
@@ -176,7 +198,7 @@ final class AppleWlocClient {
                 conn.disconnect();
             }
         }
-        return out;
+        return new WlocQueryResult(reachable, out);
     }
 
     @Nullable

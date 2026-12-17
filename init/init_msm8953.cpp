@@ -81,8 +81,8 @@ void set_avoid_gfxaccel_config() {
     struct sysinfo sys;
     sysinfo(&sys);
 
-    if (sys.totalram <= 3072ull * 1024 * 1024) {
-        // Reduce memory footprint
+    if (sys.totalram <= 2048ull * 1024 * 1024) {
+        // Reduce memory footprint on 2GB variants only; keep high-end gfx on 3GB/4GB P8.
         property_override("ro.config.avoid_gfx_accel", "true");
     }
 }

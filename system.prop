@@ -62,7 +62,6 @@ mmp.enable.3g2=true
 vendor.vidc.debug.level=0
 vendor.vidc.dec.downscalar_height=1088
 vendor.vidc.dec.downscalar_width=1920
-vendor.vidc.disable.split.mode=1
 vendor.vidc.enc.disable_bframes=1
 vendor.vidc.enc.disable.pq=true
 vendor.video.disable.ubwc=1
@@ -130,7 +129,7 @@ debug.sf.refresh_rate_downgrade_delay_ms=2000
 # fast binary XML by default.
 
 # Time
-persist.backup.ntpServer=0.pool.ntp.org
+persist.backup.ntpServer=ntp.aliyun.com
 persist.timed.enable=true
 
 # Telephony
