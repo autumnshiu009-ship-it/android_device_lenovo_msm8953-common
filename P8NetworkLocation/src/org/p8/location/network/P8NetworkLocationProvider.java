@@ -166,8 +166,8 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
     }
 
     void shutdown() {
-        unregisterNetworkCallback();
         synchronized (mLock) {
+            unregisterNetworkCallback();
             mActive = false;
             if (mScheduledTask != null) {
                 mScheduledTask.cancel(true);
@@ -202,14 +202,19 @@ final class P8NetworkLocationProvider extends LocationProviderBase {
             if (result == null) {
                 Log.w(TAG, "No location fix available (observedAps=" + aps.size() + ")");
                 if (mLastLocation == null) {
-                    int shift = Math.min(mConsecutiveFailures, 5);
-                    mConsecutiveFailures++;
-                    long delayMs = Math.min(RETRY_BACKOFF_MS << shift, MAX_RETRY_BACKOFF_MS);
+                    long delayMs;
+                    synchronized (mLock) {
+                        int shift = Math.min(mConsecutiveFailures, 5);
+                        mConsecutiveFailures++;
+                        delayMs = Math.min(RETRY_BACKOFF_MS << shift, MAX_RETRY_BACKOFF_MS);
+                    }
                     scheduleImmediateRetry(delayMs);
                 }
                 return;
             }
-            mConsecutiveFailures = 0;
+            synchronized (mLock) {
+                mConsecutiveFailures = 0;
+            }
 
             Location loc = new Location(LocationManager.NETWORK_PROVIDER);
             loc.setLatitude(result.latitude);

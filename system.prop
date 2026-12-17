@@ -143,14 +143,8 @@ debug.sf.disable_client_composition_cache=1
 # build80: legacy SDM450 HWC2 DEVICE composition tears in thirds with some apps
 # (Sonify) under the notification shade. Force the stable GPU composition path.
 debug.sf.force_client_composition=1
-# build83: explicit duration-based VSYNC scheduling tuned for 90Hz/60Hz Adreno 506
-ro.surface_flinger.use_phase_offsets_as_durations=true
-debug.sf.late.sf.duration=10500000
-debug.sf.late.app.duration=16600000
-debug.sf.early.sf.duration=15600000
-debug.sf.early.app.duration=16600000
-debug.sf.earlyGl.sf.duration=15600000
-debug.sf.earlyGl.app.duration=16600000
+# Restore Android 15 automatic per-refresh-rate VSYNC duration derivation
+# for 90Hz (11.11ms) and 60Hz (16.67ms) DFPS switching.
 ro.surface_flinger.set_display_power_timer_ms=1000
 persist.sys.sf.disable_blurs=1
 debug.sf.enable_transaction_tracing=false
