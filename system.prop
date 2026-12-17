@@ -140,9 +140,11 @@ ro.build.shutdown_timeout=2
 # notification shade (the panel updates in thirds). Keep the pre-build62
 # values that are known not to tear on this HWC2.
 debug.sf.disable_client_composition_cache=1
-# build80: legacy SDM450 HWC2 DEVICE composition tears in thirds with some apps
-# (Sonify) under the notification shade. Force the stable GPU composition path.
-debug.sf.force_client_composition=1
+# build83: do not force client (GPU) composition. On 90Hz the Adreno 506 cannot
+# sustain full-screen GPU composition and SF GPU backpressure throttles apps to
+# 45fps (90/2). Keep disable_client_composition_cache/predict values above, but
+# let HWC use DEVICE composition for normal UI so 90Hz stays at 90fps.
+debug.sf.force_client_composition=0
 # Restore Android 15 automatic per-refresh-rate VSYNC duration derivation
 # for 90Hz (11.11ms) and 60Hz (16.67ms) DFPS switching.
 ro.surface_flinger.set_display_power_timer_ms=1000
