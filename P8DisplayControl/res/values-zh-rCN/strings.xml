@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">显示性能</string>
+    <string name="back">返回</string>
+    <string name="search_hint">搜索应用名称或包名</string>
+    <string name="show_system_apps">显示系统应用</string>
+    <string name="loading">正在加载应用…</string>
+    <string name="empty_list">没有可管理的第三方应用</string>
+    <string name="empty_list_all">没有可管理的应用</string>
+    <string name="single_app_missing">未找到该应用</string>
+    <string name="switch_high_refresh">90 Hz 高刷</string>
+    <string name="switch_high_refresh_summary">允许该应用使用 90 Hz 刷新率</string>
+    <string name="render_scale_title">渲染分辨率</string>
+    <string name="render_scale_summary">修改后需停止并重启该应用生效</string>
+    <string name="scale_80_default">80% 默认</string>
+    <string name="scale_70_fast">70% 极速</string>
+    <string name="scale_100_native">100% 原生</string>
+    <string name="scale_restart_hint">停止并重启该应用后生效</string>
+    <string name="core_app_no_settings">该应用不受显示策略管理</string>
+    <string name="action_stop">停止</string>
+    <string name="stop_done">已停止 %1$s</string>
+    <string name="stop_failed">停止应用失败</string>
+    <string name="update_failed">保存设置失败</string>
+</resources>

@@ -264,10 +264,16 @@ PRODUCT_PACKAGES += \
 PRODUCT_PACKAGES += \
     P8Dolby
 
-# App startup / chain-start / background control UI (framework-only, no resident service)
+# Background / startup control UI (framework-only, no resident service)
 PRODUCT_PACKAGES += \
     P8AppControl \
     privapp_whitelist_org.p8.appcontrol
+
+# Display performance control UI: 90 Hz refresh allowlist + render resolution
+# (framework-only, no resident service)
+PRODUCT_PACKAGES += \
+    P8DisplayControl \
+    privapp_whitelist_org.p8.display
 
 # GPS & Network Location Provider
 PRODUCT_PACKAGES += \

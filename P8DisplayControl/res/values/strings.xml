@@ -1,0 +1,24 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Display Performance</string>
+    <string name="back">Back</string>
+    <string name="search_hint">Search app name or package</string>
+    <string name="show_system_apps">Show system apps</string>
+    <string name="loading">Loading apps…</string>
+    <string name="empty_list">No third-party apps to manage</string>
+    <string name="empty_list_all">No apps to manage</string>
+    <string name="single_app_missing">App not found</string>
+    <string name="switch_high_refresh">90 Hz high refresh</string>
+    <string name="switch_high_refresh_summary">Allow the app to use the 90 Hz refresh rate</string>
+    <string name="render_scale_title">Render resolution</string>
+    <string name="render_scale_summary">Changes take effect after stopping and restarting the app</string>
+    <string name="scale_80_default">80% Default</string>
+    <string name="scale_70_fast">70% Fast</string>
+    <string name="scale_100_native">100% Native</string>
+    <string name="scale_restart_hint">Stop and restart the app to take effect</string>
+    <string name="core_app_no_settings">This app is not managed by display policy</string>
+    <string name="action_stop">Stop</string>
+    <string name="stop_done">Stopped %1$s</string>
+    <string name="stop_failed">Failed to stop app</string>
+    <string name="update_failed">Failed to save setting</string>
+</resources>

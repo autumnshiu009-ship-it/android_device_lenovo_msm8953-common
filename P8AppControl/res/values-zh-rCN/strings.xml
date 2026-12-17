@@ -1,22 +1,18 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <string name="app_name">应用启动与显示性能</string>
+    <string name="app_name">后台与自启动管理</string>
+    <string name="back">返回</string>
     <string name="search_hint">搜索应用名称或包名</string>
-    <string name="show_system_apps">显示系统应用</string>
     <string name="loading">正在加载应用…</string>
     <string name="empty_list">没有可管理的第三方应用</string>
-    <string name="empty_list_all">没有可管理的应用</string>
     <string name="single_app_missing">未找到该应用</string>
     <string name="switch_autostart">自启动</string>
+    <string name="switch_autostart_summary">允许应用自行启动</string>
     <string name="switch_chainstart">关联启动</string>
+    <string name="switch_chainstart_summary">允许被其他应用关联启动</string>
     <string name="switch_background">后台运行</string>
-    <string name="switch_high_refresh">90 Hz 高刷</string>
-    <string name="render_scale_title">渲染分辨率</string>
-    <string name="scale_80_default">80% 默认</string>
-    <string name="scale_70_fast">70% 极速</string>
-    <string name="scale_100_native">100% 原生</string>
-    <string name="scale_restart_hint">停止并重启该应用后生效</string>
-    <string name="core_app_no_settings">核心应用无需设置</string>
+    <string name="switch_background_summary">允许应用在后台保持运行</string>
+    <string name="system_app_not_managed">系统应用不受此类限制</string>
     <string name="action_stop">停止</string>
     <string name="stop_done">已停止 %1$s</string>
     <string name="stop_failed">停止应用失败</string>
