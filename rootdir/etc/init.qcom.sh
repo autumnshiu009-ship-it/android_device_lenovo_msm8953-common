@@ -30,7 +30,12 @@
 
 #
 # Make modem config folder and copy firmware config to that folder for RIL
+# Skip on WiFi-only APQ8053 (TB-8703F).
 #
+if [ "$(getprop ro.boot.baseband)" = "apq" ]; then
+    exit 0
+fi
+
 if [ -f /data/vendor/modem_config/ver_info.txt ]; then
     prev_version_info=`cat /data/vendor/modem_config/ver_info.txt`
 else
