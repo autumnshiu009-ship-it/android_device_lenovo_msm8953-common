@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">性能模式</string>
+    <string name="tile_label">性能配置文件</string>
+    <string name="tile_content_description">性能配置文件：%1$s</string>
+    <string name="profile_balanced">均衡</string>
+    <string name="profile_performance">高性能</string>
+    <string name="profile_power_save">省电</string>
+</resources>

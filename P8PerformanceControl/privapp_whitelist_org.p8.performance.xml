@@ -1,7 +1,6 @@
 <?xml version="1.0" encoding="utf-8"?>
 <permissions>
-    <privapp-permissions package="org.p8.display">
+    <privapp-permissions package="org.p8.performance">
         <permission name="android.permission.WRITE_SECURE_SETTINGS" />
-        <permission name="android.permission.FORCE_STOP_PACKAGES" />
     </privapp-permissions>
 </permissions>

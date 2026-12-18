@@ -1,6 +1,12 @@
 android_app {
     name: "P8Dolby",
-    srcs: ["src/**/*.java"],
+    srcs: [
+        "src/**/*.java",
+        "src/**/*.aidl",
+    ],
+    aidl: {
+        local_include_dirs: ["src"],
+    },
     resource_dirs: ["res"],
     platform_apis: true,
     certificate: "platform",
@@ -8,10 +14,4 @@ android_app {
     optimize: {
         enabled: false,
     },
-    static_libs: [
-        "androidx.annotation_annotation",
-        "androidx.appcompat_appcompat",
-        "androidx.core_core",
-        "com.google.android.material_material",
-    ],
 }

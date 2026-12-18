@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Performance mode</string>
+    <string name="tile_label">Performance profile</string>
+    <string name="tile_content_description">Performance profile: %1$s</string>
+    <string name="profile_balanced">Balanced</string>
+    <string name="profile_performance">High performance</string>
+    <string name="profile_power_save">Power save</string>
+</resources>

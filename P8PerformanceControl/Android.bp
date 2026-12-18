@@ -1,0 +1,19 @@
+android_app {
+    name: "P8PerformanceControl",
+    srcs: ["src/**/*.java"],
+    resource_dirs: ["res"],
+    platform_apis: true,
+    certificate: "platform",
+    privileged: true,
+    optimize: {
+        enabled: false,
+    },
+    required: ["privapp_whitelist_org.p8.performance"],
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_org.p8.performance",
+    sub_dir: "permissions",
+    src: "privapp_whitelist_org.p8.performance.xml",
+    filename_from_src: true,
+}

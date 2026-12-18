@@ -260,20 +260,14 @@ PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl:64 \
     android.hardware.gatekeeper@1.0-service
 
-# Dolby control UI (lightweight, no persistent service)
+# Dolby DAX3 engine + control service (UI embedded in Settings)
 PRODUCT_PACKAGES += \
     P8Dolby
 
-# Background / startup control UI (framework-only, no resident service)
+# System performance profile Quick Settings tile + boot restore (UI embedded in Settings)
 PRODUCT_PACKAGES += \
-    P8AppControl \
-    privapp_whitelist_org.p8.appcontrol
-
-# Display performance control UI: 90 Hz refresh allowlist + render resolution
-# (framework-only, no resident service)
-PRODUCT_PACKAGES += \
-    P8DisplayControl \
-    privapp_whitelist_org.p8.display
+    P8PerformanceControl \
+    privapp_whitelist_org.p8.performance
 
 # GPS & Network Location Provider
 PRODUCT_PACKAGES += \

@@ -2000,7 +2000,7 @@ case "$target" in
 
         echo 0 > /proc/sys/kernel/sched_boost
 
-        # Let Adreno 506 idle down to min_pwrlevel 6 (133 MHz) by default so
+        # Let Adreno 506 idle down to min_pwrlevel 8 (133 MHz) by default so
         # thermal throttling is never bypassed and idle power stays low;
         # power-libperfmgr raises min_pwrlevel dynamically on EXPENSIVE_RENDERING.
 
