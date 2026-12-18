@@ -88,11 +88,22 @@ on post-fs-data
 mkdir /data/vendor/qcam/ 0770 camera camera
 
 #start camera server as daemon
+# build85 P1-1: do not auto-start unconditionally; tie it to the camera
+# provider lifecycle so it only runs while the provider is running.
 service vendor.qcamerasvr /vendor/bin/mm-qcamera-daemon
     class late_start
     user camera
     group camera system inet input graphics
     task_profiles ServiceCapacityLow
+    disabled
+
+# build85 P1-1: start/stop mm-qcamera-daemon with the camera provider service
+# (vendor.camera-provider-2-4, from android.hardware.camera.provider@2.4-service.rc).
+on property:init.svc.vendor.camera-provider-2-4=running
+    start vendor.qcamerasvr
+
+on property:init.svc.vendor.camera-provider-2-4=stopped
+    stop vendor.qcamerasvr
 
 #Start up peripheral manager
 service vendor.per_mgr /vendor/bin/pm-service
