@@ -10,6 +10,9 @@
     <string name="single_app_missing">App not found</string>
     <string name="switch_high_refresh">90 Hz high refresh</string>
     <string name="switch_high_refresh_summary">Allow the app to use the 90 Hz refresh rate</string>
+    <string name="refresh_mode_banner_dynamic">Dynamic refresh rate is on: allowlisted apps switch to 90 Hz on touch and drop back to 60 Hz when idle; other apps stay at 60 Hz.</string>
+    <string name="refresh_mode_banner_locked_90">Dynamic refresh rate is off: the display is locked at 90 Hz for all apps, so the per-app 90 Hz allowlist is inactive.</string>
+    <string name="refresh_mode_banner_high_off">Smooth display is off: the display is fixed at 60 Hz, so the per-app 90 Hz allowlist is inactive.</string>
     <string name="render_scale_title">Render resolution</string>
     <string name="render_scale_summary">Changes take effect after stopping and restarting the app</string>
     <string name="scale_80_default">80% Default</string>

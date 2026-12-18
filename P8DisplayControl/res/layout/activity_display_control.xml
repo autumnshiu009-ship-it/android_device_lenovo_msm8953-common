@@ -59,6 +59,20 @@
             android:text="@string/show_system_apps" />
     </LinearLayout>
 
+    <TextView
+        android:id="@+id/refresh_mode_banner"
+        android:layout_width="match_parent"
+        android:layout_height="wrap_content"
+        android:layout_marginStart="16dp"
+        android:layout_marginTop="4dp"
+        android:layout_marginEnd="16dp"
+        android:layout_marginBottom="4dp"
+        android:background="?attr/colorSurfaceContainer"
+        android:padding="10dp"
+        android:text="@string/refresh_mode_banner_dynamic"
+        android:textAppearance="?attr/textAppearanceBodySmall"
+        android:textColor="?attr/colorOnSurfaceVariant" />
+
     <FrameLayout
         android:layout_width="match_parent"
         android:layout_height="0dp"

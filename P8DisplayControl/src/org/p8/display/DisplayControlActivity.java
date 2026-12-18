@@ -1,13 +1,16 @@
 package org.p8.display;
 
 import android.app.ActivityManager;
+import android.content.ContentResolver;
 import android.content.Intent;
 import android.content.pm.ApplicationInfo;
 import android.content.pm.PackageInfo;
 import android.content.pm.PackageManager;
 import android.content.pm.ResolveInfo;
 import android.content.res.Configuration;
+import android.database.ContentObserver;
 import android.graphics.drawable.Drawable;
+import android.net.Uri;
 import android.os.Bundle;
 import android.os.Handler;
 import android.os.Looper;
@@ -77,6 +80,12 @@ public class DisplayControlActivity extends AppCompatActivity {
     private static final int SCALE_FAST = 70;
     private static final int SCALE_NATIVE = 100;
 
+    private static final float LOW_REFRESH_RATE = 60f;
+    private static final float REFRESH_RATE_TOLERANCE = 0.5f;
+    private static final int REFRESH_MODE_HIGH_OFF = 0;
+    private static final int REFRESH_MODE_LOCKED_90 = 1;
+    private static final int REFRESH_MODE_DYNAMIC = 2;
+
     private static final Set<String> HARD_EXEMPT_PACKAGES = new HashSet<>();
     static {
         Collections.addAll(HARD_EXEMPT_PACKAGES,
@@ -108,7 +117,10 @@ public class DisplayControlActivity extends AppCompatActivity {
     private View mStateContainer;
     private ProgressBar mLoadingProgress;
     private TextView mEmptyView;
+    private TextView mRefreshModeBanner;
     private AppAdapter mAdapter;
+    private ContentObserver mRefreshSettingsObserver;
+    private int mRefreshMode = REFRESH_MODE_DYNAMIC;
 
     private List<AppItem> mAllApps = new ArrayList<>();
     private String mSinglePackage;
@@ -136,6 +148,9 @@ public class DisplayControlActivity extends AppCompatActivity {
         mStateContainer = findViewById(R.id.state_container);
         mLoadingProgress = findViewById(R.id.loading_progress);
         mEmptyView = findViewById(R.id.empty_view);
+        mRefreshModeBanner = findViewById(R.id.refresh_mode_banner);
+        mRefreshMode = readGlobalRefreshMode();
+        mRefreshModeBanner.setText(getRefreshModeBannerRes(mRefreshMode));
 
         mRecyclerView.setLayoutManager(new LinearLayoutManager(this));
         mAdapter = new AppAdapter();
@@ -174,9 +189,81 @@ public class DisplayControlActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onStart() {
+        super.onStart();
+        updateRefreshModeUi();
+        if (mRefreshSettingsObserver == null) {
+            mRefreshSettingsObserver = new ContentObserver(mMainHandler) {
+                @Override
+                public void onChange(boolean selfChange) {
+                    updateRefreshModeUi();
+                }
+
+                @Override
+                public void onChange(boolean selfChange, Uri uri) {
+                    updateRefreshModeUi();
+                }
+            };
+            final ContentResolver resolver = getContentResolver();
+            resolver.registerContentObserver(
+                    Settings.System.getUriFor(Settings.System.PEAK_REFRESH_RATE),
+                    false, mRefreshSettingsObserver);
+            resolver.registerContentObserver(
+                    Settings.System.getUriFor(Settings.System.MIN_REFRESH_RATE),
+                    false, mRefreshSettingsObserver);
+        }
+    }
+
+    @Override
+    protected void onStop() {
+        super.onStop();
+        if (mRefreshSettingsObserver != null) {
+            getContentResolver().unregisterContentObserver(mRefreshSettingsObserver);
+            mRefreshSettingsObserver = null;
+        }
+    }
+
+    @Override
     protected void onDestroy() {
         mExecutor.shutdownNow();
         super.onDestroy();
+    }
+
+    private int readGlobalRefreshMode() {
+        final ContentResolver resolver = getContentResolver();
+        final float peak = Settings.System.getFloatForUser(resolver,
+                Settings.System.PEAK_REFRESH_RATE, -1f, UserHandle.USER_SYSTEM);
+        final float min = Settings.System.getFloatForUser(resolver,
+                Settings.System.MIN_REFRESH_RATE, 0f, UserHandle.USER_SYSTEM);
+        final boolean highRefreshEnabled = peak <= 0f || Float.isInfinite(peak)
+                || peak > LOW_REFRESH_RATE + REFRESH_RATE_TOLERANCE;
+        if (!highRefreshEnabled) {
+            return REFRESH_MODE_HIGH_OFF;
+        }
+        if (min > LOW_REFRESH_RATE + REFRESH_RATE_TOLERANCE) {
+            return REFRESH_MODE_LOCKED_90;
+        }
+        return REFRESH_MODE_DYNAMIC;
+    }
+
+    private static int getRefreshModeBannerRes(int mode) {
+        if (mode == REFRESH_MODE_HIGH_OFF) {
+            return R.string.refresh_mode_banner_high_off;
+        }
+        if (mode == REFRESH_MODE_LOCKED_90) {
+            return R.string.refresh_mode_banner_locked_90;
+        }
+        return R.string.refresh_mode_banner_dynamic;
+    }
+
+    private void updateRefreshModeUi() {
+        final int mode = readGlobalRefreshMode();
+        final boolean changed = mode != mRefreshMode;
+        mRefreshMode = mode;
+        mRefreshModeBanner.setText(getRefreshModeBannerRes(mode));
+        if (changed && mAdapter != null) {
+            mAdapter.notifyDataSetChanged();
+        }
     }
 
     private void setupSystemBars() {
@@ -718,20 +805,23 @@ public class DisplayControlActivity extends AppCompatActivity {
             packageName.setText(item.packageName);
             readonlyNotice.setVisibility(item.managed ? View.GONE : View.VISIBLE);
 
-            final boolean enabled = item.managed;
+            final boolean scaleEnabled = item.managed;
+            final boolean refreshToggleEnabled =
+                    item.managed && mRefreshMode == REFRESH_MODE_DYNAMIC;
 
             highRefresh.setOnCheckedChangeListener(null);
             highRefresh.setChecked(item.highRefresh);
-            highRefresh.setEnabled(enabled);
-            rowHighRefresh.setEnabled(enabled);
-            rowHighRefresh.setClickable(enabled);
+            highRefresh.setEnabled(refreshToggleEnabled);
+            rowHighRefresh.setEnabled(refreshToggleEnabled);
+            rowHighRefresh.setClickable(refreshToggleEnabled);
+            rowHighRefresh.setAlpha(refreshToggleEnabled ? 1f : 0.6f);
             rowHighRefresh.setOnClickListener(v -> {
-                if (enabled && highRefresh.isEnabled()) {
+                if (refreshToggleEnabled && highRefresh.isEnabled()) {
                     highRefresh.toggle();
                 }
             });
             highRefresh.setOnCheckedChangeListener((buttonView, isChecked) -> {
-                if (!enabled) {
+                if (!refreshToggleEnabled) {
                     refreshHolder(AppViewHolder.this);
                     return;
                 }
@@ -746,12 +836,12 @@ public class DisplayControlActivity extends AppCompatActivity {
 
             scaleGroup.setOnCheckedChangeListener(null);
             scaleGroup.check(scaleToRadioId(item.renderScale));
-            scaleGroup.setEnabled(enabled);
-            scale80.setEnabled(enabled);
-            scale70.setEnabled(enabled);
-            scale100.setEnabled(enabled);
+            scaleGroup.setEnabled(scaleEnabled);
+            scale80.setEnabled(scaleEnabled);
+            scale70.setEnabled(scaleEnabled);
+            scale100.setEnabled(scaleEnabled);
             scaleGroup.setOnCheckedChangeListener((group, checkedId) -> {
-                if (!enabled) {
+                if (!scaleEnabled) {
                     refreshHolder(AppViewHolder.this);
                     return;
                 }
