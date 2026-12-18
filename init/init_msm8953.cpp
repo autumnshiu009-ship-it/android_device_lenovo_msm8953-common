@@ -96,6 +96,8 @@ void configure_variant_by_baseband() {
         // and stops any modem daemons after post-fs-data.
         property_override("ro.vendor.use_data_netmgrd", "false");
         property_override("ro.vendor.radio.noril", "yes");
+        // Standard AOSP/QTI radio bring-up gate: no RIL/IRadio clients on APQ.
+        property_override("ro.radio.noril", "yes");
         property_override("service.qti.ims.enabled", "0");
         property_override("vendor.service.qti.ims.enabled", "0");
         property_override("persist.radio.multisim.config", "none");

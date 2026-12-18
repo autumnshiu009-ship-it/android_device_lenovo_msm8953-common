@@ -45,6 +45,17 @@ service p8-perf /system/bin/sh /system/etc/p8_perf.sh
     oneshot
     disabled
 
+# build85 P0-2: APQ-only one-shot trim of unused cellular/IMS/CNE/DPM packages
+# with `pm disable-user --user 0` (packages are never removed; MSM untouched).
+# See p8_apq_trim.sh for the package list and marker semantics.
+service p8-apq-trim /system/bin/sh /system/etc/p8_apq_trim.sh
+    class late_start
+    user shell
+    group shell
+    seclabel u:r:shell:s0
+    oneshot
+    disabled
+
 # build76: unified TB-8703F (APQ8053 WiFi) + TB-8703N (MSM8953 LTE).
 # On WiFi-only APQ8053 (ro.boot.baseband=apq), enforce disabled modem/IMS/CNE/
 # DPM/IPA properties after persistent properties load and stop all cellular
@@ -76,6 +87,10 @@ on post-fs-data && property:ro.boot.baseband=apq
     stop vendor.port-bridge
     stop dpmQmiMgr
     stop dpmd
+    # build85 P0-2: modem-storage/remote-file daemons are useless on APQ8053.
+    # time_daemon is intentionally kept (RTC/time sync).
+    stop vendor.rmt_storage
+    stop vendor.tftp_server
 
 on property:sys.boot_completed=1
     # build83: bound dirty writeback to prevent 300MB+ eMMC fsync stalls
@@ -106,3 +121,9 @@ on property:sys.boot_completed=1 && property:ro.boot.baseband=apq
     stop vendor.port-bridge
     stop dpmQmiMgr
     stop dpmd
+    # build85 P0-2: keep modem-storage/remote-file daemons down on APQ8053
+    # (time_daemon stays running).
+    stop vendor.rmt_storage
+    stop vendor.tftp_server
+    # build85 P0-2: one-shot disable of unused cellular packages.
+    start p8-apq-trim

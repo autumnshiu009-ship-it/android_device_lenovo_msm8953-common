@@ -377,7 +377,8 @@ PRODUCT_COPY_FILES += \
     $(LOCAL_PATH)/rootdir/etc/init.p8.rc:$(TARGET_COPY_OUT_SYSTEM)/etc/init/init.p8.rc \
     $(LOCAL_PATH)/rootdir/etc/p8_captive_portal.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_captive_portal.sh \
     $(LOCAL_PATH)/rootdir/etc/p8_preinstall.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_preinstall.sh \
-    $(LOCAL_PATH)/rootdir/etc/p8_perf.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_perf.sh
+    $(LOCAL_PATH)/rootdir/etc/p8_perf.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_perf.sh \
+    $(LOCAL_PATH)/rootdir/etc/p8_apq_trim.sh:$(TARGET_COPY_OUT_SYSTEM)/etc/p8_apq_trim.sh
 
 # build60 B60-04/B60-07: lmkd tuning (initial values from
 # p8-performance-plan.md; A/B against build59 with
