@@ -1,6 +1,6 @@
 package org.p8.dolby;
 
-import android.app.Activity;
+import android.content.res.Configuration;
 import android.os.Bundle;
 import android.util.TypedValue;
 import android.view.Gravity;
@@ -8,49 +8,66 @@ import android.view.View;
 import android.view.ViewGroup;
 import android.widget.AdapterView;
 import android.widget.ArrayAdapter;
-import android.widget.Button;
 import android.widget.LinearLayout;
 import android.widget.RadioGroup;
-import android.widget.SeekBar;
-import android.widget.Spinner;
-import android.widget.Switch;
 import android.widget.TextView;
+
+import androidx.annotation.NonNull;
+import androidx.appcompat.app.AppCompatActivity;
+import androidx.core.graphics.Insets;
+import androidx.core.view.ViewCompat;
+import androidx.core.view.WindowCompat;
+import androidx.core.view.WindowInsetsCompat;
+import androidx.core.view.WindowInsetsControllerCompat;
+
+import com.google.android.material.appbar.MaterialToolbar;
+import com.google.android.material.color.DynamicColors;
+import com.google.android.material.materialswitch.MaterialSwitch;
+import com.google.android.material.slider.Slider;
+import com.google.android.material.textfield.MaterialAutoCompleteTextView;
+import com.google.android.material.textfield.TextInputLayout;
 
 import java.util.Locale;
 
 /**
- * Single-screen, framework-only control panel.  The DAP effect is owned by the persistent
- * {@link DolbyEngine} so Dolby processing stays active after this activity closes.
+ * Single-screen Material 3 control panel matching LineageOS Settings. The DAP effect is owned by
+ * the persistent {@link DolbyEngine} so Dolby processing stays active after this activity closes.
  */
-public class DolbySettingsActivity extends Activity {
-    private static final int GEQ_RANGE = 192;   /* +/- 12 dB in 1/16 dB units */
-    private static final int GEQ_MAX = GEQ_RANGE * 2;
+public class DolbySettingsActivity extends AppCompatActivity {
+    private static final float GEQ_STEP_DB = 1f / 16f;
+    private static final float GEQ_MAX_DB = 12f;
 
     private DolbyController mController;
     private DolbyState mState;
     private boolean mEngineOk;
     private boolean mUpdatingUi;
 
-    private Switch mSwMaster;
-    private Switch mSwDialog;
-    private Switch mSwBass;
-    private Switch mSwSurround;
-    private Switch mSwLeveler;
-    private Switch mSwGeq;
+    private MaterialSwitch mSwMaster;
+    private MaterialSwitch mSwDialog;
+    private MaterialSwitch mSwBass;
+    private MaterialSwitch mSwSurround;
+    private MaterialSwitch mSwLeveler;
+    private MaterialSwitch mSwGeq;
     private RadioGroup mRgProfile;
-    private SeekBar mSbDialogAmount;
-    private Spinner mSpGeqPreset;
+    private Slider mSbDialogAmount;
+    private MaterialAutoCompleteTextView mSpGeqPreset;
+    private TextInputLayout mGeqPresetLayout;
     private TextView mTvDialogAmount;
     private TextView mTvStatus;
-    private final SeekBar[] mBandBars = new SeekBar[DolbyState.BAND_COUNT];
+    private final Slider[] mBandBars = new Slider[DolbyState.BAND_COUNT];
     private final TextView[] mBandValues = new TextView[DolbyState.BAND_COUNT];
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
+        DynamicColors.applyToActivityIfAvailable(this);
         super.onCreate(savedInstanceState);
         mState = DolbyState.load(this);
         setContentView(R.layout.activity_dolby);
-        setTitle(R.string.app_name);
+        setupSystemBars();
+
+        final MaterialToolbar toolbar = findViewById(R.id.toolbar);
+        toolbar.setNavigationContentDescription(R.string.back);
+        toolbar.setNavigationOnClickListener(v -> getOnBackPressedDispatcher().onBackPressed());
 
         mSwMaster = findViewById(R.id.sw_master);
         mSwDialog = findViewById(R.id.sw_dialog);
@@ -61,13 +78,40 @@ public class DolbySettingsActivity extends Activity {
         mRgProfile = findViewById(R.id.rg_profile);
         mSbDialogAmount = findViewById(R.id.sb_dialog_amount);
         mSpGeqPreset = findViewById(R.id.sp_geq_preset);
+        mGeqPresetLayout = findViewById(R.id.geq_preset_layout);
         mTvDialogAmount = findViewById(R.id.tv_dialog_amount);
         mTvStatus = findViewById(R.id.tv_status);
 
+        mSbDialogAmount.setValueFrom(0f);
+        mSbDialogAmount.setValueTo(16f);
+        mSbDialogAmount.setStepSize(1f);
+        mSbDialogAmount.setValue(6f);
+
         buildBandRows();
-        setupPresetSpinner();
+        setupPresetDropdown();
         setupListeners();
+        setupRowClicks();
         updateUiFromState();
+    }
+
+    private void setupSystemBars() {
+        WindowCompat.setDecorFitsSystemWindows(getWindow(), false);
+        final View root = findViewById(R.id.root);
+        ViewCompat.setOnApplyWindowInsetsListener(root, (v, insets) -> {
+            final Insets bars = insets.getInsets(
+                    WindowInsetsCompat.Type.systemBars()
+                            | WindowInsetsCompat.Type.displayCutout());
+            v.setPadding(bars.left, bars.top, bars.right, bars.bottom);
+            return insets;
+        });
+        final boolean night = (getResources().getConfiguration().uiMode
+                & Configuration.UI_MODE_NIGHT_MASK) == Configuration.UI_MODE_NIGHT_YES;
+        final WindowInsetsControllerCompat controller =
+                WindowCompat.getInsetsController(getWindow(), getWindow().getDecorView());
+        if (controller != null) {
+            controller.setAppearanceLightStatusBars(!night);
+            controller.setAppearanceLightNavigationBars(!night);
+        }
     }
 
     @Override
@@ -114,8 +158,11 @@ public class DolbySettingsActivity extends Activity {
             freq.setAlpha(0.75f);
             freq.setWidth(dp(56));
 
-            SeekBar bar = new SeekBar(this);
-            bar.setMax(GEQ_MAX);
+            Slider bar = new Slider(this);
+            bar.setValueFrom(-GEQ_MAX_DB);
+            bar.setValueTo(GEQ_MAX_DB);
+            bar.setStepSize(GEQ_STEP_DB);
+            bar.setValue(0f);
             LinearLayout.LayoutParams barLp = new LinearLayout.LayoutParams(
                     0, ViewGroup.LayoutParams.WRAP_CONTENT, 1f);
             bar.setLayoutParams(barLp);
@@ -133,26 +180,24 @@ public class DolbySettingsActivity extends Activity {
             mBandBars[i] = bar;
             mBandValues[i] = value;
 
-            bar.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+            bar.addOnChangeListener((slider, sliderValue, fromUser) ->
+                    mBandValues[band].setText(dbLabel(Math.round(sliderValue * 16f))));
+            bar.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
                 @Override
-                public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                    mBandValues[band].setText(dbLabel(progress - GEQ_RANGE));
+                public void onStartTrackingTouch(@NonNull Slider slider) {
                 }
 
                 @Override
-                public void onStartTrackingTouch(SeekBar seekBar) {
-                }
-
-                @Override
-                public void onStopTrackingTouch(SeekBar seekBar) {
+                public void onStopTrackingTouch(@NonNull Slider slider) {
                     if (mUpdatingUi) {
                         return;
                     }
-                    mState.geqBands[band] = seekBar.getProgress() - GEQ_RANGE;
+                    mState.geqBands[band] = Math.round(slider.getValue() * 16f);
                     mState.geqPreset = DolbyState.GEQ_PRESET_NAMES.length - 1;
                     mState.geq = true;
                     mUpdatingUi = true;
-                    mSpGeqPreset.setSelection(mState.geqPreset);
+                    mSpGeqPreset.setText(
+                            DolbyState.GEQ_PRESET_NAMES[mState.geqPreset], false);
                     mSwGeq.setChecked(true);
                     mUpdatingUi = false;
                     saveAndApply();
@@ -161,18 +206,13 @@ public class DolbySettingsActivity extends Activity {
         }
     }
 
-    private void setupPresetSpinner() {
+    private void setupPresetDropdown() {
         ArrayAdapter<String> adapter = new ArrayAdapter<>(this,
-                android.R.layout.simple_spinner_item, DolbyState.GEQ_PRESET_NAMES);
-        adapter.setDropDownViewResource(android.R.layout.simple_spinner_dropdown_item);
+                android.R.layout.simple_list_item_1, DolbyState.GEQ_PRESET_NAMES);
         mSpGeqPreset.setAdapter(adapter);
-        mSpGeqPreset.setOnItemSelectedListener(new AdapterView.OnItemSelectedListener() {
+        mSpGeqPreset.setOnItemClickListener(new AdapterView.OnItemClickListener() {
             @Override
-            public void onItemSelected(AdapterView<?> parent, View view, int position, long id) {
-                /* Spinner callbacks can arrive asynchronously after a
-                 * programmatic setSelection(); comparing with the stored
-                 * value makes those no-ops while still reacting to real
-                 * user picks. */
+            public void onItemClick(AdapterView<?> parent, View view, int position, long id) {
                 if (mUpdatingUi || position == mState.geqPreset) {
                     return;
                 }
@@ -187,10 +227,6 @@ public class DolbySettingsActivity extends Activity {
                     mUpdatingUi = false;
                 }
                 saveAndApply();
-            }
-
-            @Override
-            public void onNothingSelected(AdapterView<?> parent) {
             }
         });
     }
@@ -255,27 +291,24 @@ public class DolbySettingsActivity extends Activity {
             updateEnabledState();
         });
 
-        mSbDialogAmount.setOnSeekBarChangeListener(new SeekBar.OnSeekBarChangeListener() {
+        mSbDialogAmount.addOnChangeListener((slider, value, fromUser) ->
+                mTvDialogAmount.setText(String.format(Locale.US, "%d", Math.round(value))));
+        mSbDialogAmount.addOnSliderTouchListener(new Slider.OnSliderTouchListener() {
             @Override
-            public void onProgressChanged(SeekBar seekBar, int progress, boolean fromUser) {
-                mTvDialogAmount.setText(String.format(Locale.US, "%d", progress));
+            public void onStartTrackingTouch(@NonNull Slider slider) {
             }
 
             @Override
-            public void onStartTrackingTouch(SeekBar seekBar) {
-            }
-
-            @Override
-            public void onStopTrackingTouch(SeekBar seekBar) {
+            public void onStopTrackingTouch(@NonNull Slider slider) {
                 if (mUpdatingUi) {
                     return;
                 }
-                mState.dialogAmount = seekBar.getProgress();
+                mState.dialogAmount = Math.round(slider.getValue());
                 saveAndApply();
             }
         });
 
-        Button reset = findViewById(R.id.btn_reset);
+        View reset = findViewById(R.id.btn_reset);
         reset.setOnClickListener(v -> {
             DolbyState fresh = new DolbyState();
             fresh.initialized = true;
@@ -283,6 +316,24 @@ public class DolbySettingsActivity extends Activity {
             mState.save(this);
             updateUiFromState();
             saveAndApply();
+        });
+    }
+
+    private void setupRowClicks() {
+        bindRow(R.id.row_master, mSwMaster);
+        bindRow(R.id.row_dialog, mSwDialog);
+        bindRow(R.id.row_bass, mSwBass);
+        bindRow(R.id.row_surround, mSwSurround);
+        bindRow(R.id.row_leveler, mSwLeveler);
+        bindRow(R.id.row_geq, mSwGeq);
+    }
+
+    private void bindRow(int rowId, MaterialSwitch sw) {
+        final View row = findViewById(rowId);
+        row.setOnClickListener(v -> {
+            if (sw.isEnabled()) {
+                sw.toggle();
+            }
         });
     }
 
@@ -323,9 +374,9 @@ public class DolbySettingsActivity extends Activity {
         mSwGeq.setChecked(mState.geq);
         ((RadioGroup) findViewById(R.id.rg_profile)).check(
                 mRgProfile.getChildAt(mState.profile).getId());
-        mSbDialogAmount.setProgress(mState.dialogAmount);
+        mSbDialogAmount.setValue(mState.dialogAmount);
         mTvDialogAmount.setText(String.format(Locale.US, "%d", mState.dialogAmount));
-        mSpGeqPreset.setSelection(mState.geqPreset);
+        mSpGeqPreset.setText(DolbyState.GEQ_PRESET_NAMES[mState.geqPreset], false);
         refreshBandBars();
         mUpdatingUi = false;
         updateEnabledState();
@@ -333,7 +384,7 @@ public class DolbySettingsActivity extends Activity {
 
     private void refreshBandBars() {
         for (int i = 0; i < DolbyState.BAND_COUNT; i++) {
-            mBandBars[i].setProgress(mState.geqBands[i] + GEQ_RANGE);
+            mBandBars[i].setValue(mState.geqBands[i] / 16f);
             mBandValues[i].setText(dbLabel(mState.geqBands[i]));
         }
     }
@@ -348,6 +399,7 @@ public class DolbySettingsActivity extends Activity {
         mSwGeq.setEnabled(on);
         mSbDialogAmount.setEnabled(on && mState.dialog);
         mSpGeqPreset.setEnabled(on && mState.geq);
+        mGeqPresetLayout.setEnabled(on && mState.geq);
         for (int i = 0; i < DolbyState.BAND_COUNT; i++) {
             mBandBars[i].setEnabled(on && mState.geq);
             mBandValues[i].setAlpha(on && mState.geq ? 1f : 0.4f);

@@ -8,4 +8,10 @@ android_app {
     optimize: {
         enabled: false,
     },
+    static_libs: [
+        "androidx.annotation_annotation",
+        "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "com.google.android.material_material",
+    ],
 }

@@ -13,7 +13,8 @@
         android:icon="@drawable/ic_dolby"
         android:label="@string/app_name"
         android:persistent="true"
-        android:theme="@android:style/Theme.DeviceDefault.DayNight">
+        android:supportsRtl="true"
+        android:theme="@style/Theme.P8Dolby">
 
         <activity
             android:name=".DolbySettingsActivity"
