@@ -1,12 +1,15 @@
 #!/system/bin/sh
 # build60/build62/current: one-shot performance defaults.
 #
-# Runs once at sys.boot_completed=1. The marker (Settings.Global.p8_perf_done_v4,
-# plus /data/local/tmp/p8_perf_done_v4) makes sure the defaults are applied only
+# Runs once at sys.boot_completed=1. The marker (Settings.Global.p8_perf_done_v5,
+# plus /data/local/tmp/p8_perf_done_v5) makes sure the defaults are applied only
 # on the first boot after a factory reset / dirty flash and never override the
 # user's later choices. The v3 marker made a dirty flash re-run the freezer
 # setup after the kernel gained cgroup v2 freezer + BINDER_FREEZE support; v4
-# migrates the old max_cached_processes=32 default to 24 for stage 3.
+# migrated the old max_cached_processes=32 default to 24 for stage 3; v5
+# (build85 P0-3) also writes DeviceConfig activity_manager:max_cached_processes,
+# the value Android 15 ActivityManagerConstants actually reads (the legacy
+# Settings.Global activity_manager_constants key is not parsed for this limit).
 #
 # B60-03: window/transition animation scales are already 50% from the
 #         SettingsProvider overlay defaults on a fresh database; the script
@@ -22,8 +25,8 @@
 #         the log line records it and the manual command in the report is used.
 
 TAG=p8_perf
-MARKER_KEY=p8_perf_done_v4
-MARKER_FILE=/data/local/tmp/p8_perf_done_v4
+MARKER_KEY=p8_perf_done_v5
+MARKER_FILE=/data/local/tmp/p8_perf_done_v5
 
 PATH=/system/bin:/system/xbin
 export PATH
@@ -71,6 +74,14 @@ if [ "$cur" = "null" ] || [ -z "$cur" ] || [ "$cur" = "max_cached_processes=32" 
     /system/bin/settings put --user 0 global activity_manager_constants \
         "max_cached_processes=24"
 fi
+# build85 P0-3: Android 15 updateMaxCachedProcesses() reads only
+# DeviceConfig activity_manager:max_cached_processes (or the
+# config_customizedMaxCachedProcesses overlay default), not the legacy
+# Settings.Global activity_manager_constants string above. The overlay gives
+# 24 from boot; pin DeviceConfig to 24 too so dirty flashes converge and the
+# DeviceConfig listener updates CUR_MAX_CACHED_PROCESSES immediately.
+/system/bin/cmd device_config put activity_manager max_cached_processes 24 \
+    >/dev/null 2>&1 || log_msg "device_config max_cached_processes write failed"
 cur=$(/system/bin/settings get --user 0 global cached_apps_freezer 2>/dev/null)
 if [ "$cur" != "enabled" ]; then
     /system/bin/settings put --user 0 global cached_apps_freezer enabled

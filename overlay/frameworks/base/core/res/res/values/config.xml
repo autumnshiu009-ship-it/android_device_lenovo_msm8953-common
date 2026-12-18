@@ -472,6 +472,12 @@
     <!-- build73: reserve 32 MB for page allocator (balanced for 3 GB RAM). -->
     <integer name="config_extraFreeKbytesAbsolute">32768</integer>
 
+    <!-- build85 P0-3: Android 15 ActivityManagerConstants.updateMaxCachedProcesses()
+         reads DeviceConfig activity_manager:max_cached_processes or this resource,
+         not Settings.Global activity_manager_constants. 24 cached processes matches
+         the stage-3 memory budget on 3 GB RAM. -->
+    <integer name="config_customizedMaxCachedProcesses">24</integer>
+
     <!-- build59: Via (mark.via) is the only browser; grant it the browser role
          by default. Jelly is removed at its source in
          vendor/lineage/config/common.mk (a product-level filter-out cannot see
