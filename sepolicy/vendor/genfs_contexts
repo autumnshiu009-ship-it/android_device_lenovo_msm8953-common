@@ -13,3 +13,6 @@ genfscon sysfs   /kernel/sound_control                                          
 # Touchscreen
 genfscon proc /touchpanel                                             u:object_r:proc_touchpanel:s0
 
+# OPPO UIFirst Lite
+genfscon sysfs   /kernel/p8_uifirst                                                                                                         u:object_r:sysfs_p8_uifirst:s0
+

@@ -15,3 +15,7 @@ dontaudit system_app system_suspend_control_internal_service:service_manager { f
 
 # zram
 r_dir_file(system_app sysfs_zram)
+
+# OPPO UIFirst Lite
+allow system_app sysfs_p8_uifirst:dir r_dir_perms;
+allow system_app sysfs_p8_uifirst:file r_file_perms;

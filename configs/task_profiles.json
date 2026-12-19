@@ -28,6 +28,14 @@
             "Controller": "schedtune",
             "Path": "background"
           }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "blkio",
+            "Path": "background"
+          }
         }
       ]
     },
@@ -39,6 +47,14 @@
           "Params":
           {
             "Controller": "schedtune",
+            "Path": ""
+          }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "blkio",
             "Path": ""
           }
         }
@@ -54,6 +70,14 @@
             "Controller": "schedtune",
             "Path": "background"
           }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "blkio",
+            "Path": "background"
+          }
         }
       ]
     },
@@ -67,6 +91,14 @@
             "Controller": "schedtune",
             "Path": "foreground"
           }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "blkio",
+            "Path": "foreground"
+          }
         }
       ]
     },
@@ -78,6 +110,14 @@
           "Params":
           {
             "Controller": "schedtune",
+            "Path": "top-app"
+          }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "blkio",
             "Path": "top-app"
           }
         }
@@ -139,6 +179,14 @@
           {
             "Controller": "cpuset",
             "Path": "system-background"
+          }
+        },
+        {
+          "Name": "JoinCgroup",
+          "Params":
+          {
+            "Controller": "blkio",
+            "Path": "background"
           }
         }
       ]

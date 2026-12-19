@@ -193,6 +193,40 @@ on boot
     chmod 0660 /dev/cpuset/camera-daemon/tasks
     chown system system /sys/kernel/hbtp/display_pwr
 
+    # vivo Unfair I/O (BFQ cgroup v1 weights; blkio.bfq.weight is CFTYPE_NOT_ON_ROOT)
+    mkdir /dev/blkio/top-app 0755 system system
+    mkdir /dev/blkio/foreground 0755 system system
+    mkdir /dev/blkio/system-background 0755 system system
+    mkdir /dev/blkio/background 0755 system system
+    chown system system /dev/blkio/top-app/tasks
+    chown system system /dev/blkio/top-app/cgroup.procs
+    chown system system /dev/blkio/foreground/tasks
+    chown system system /dev/blkio/foreground/cgroup.procs
+    chown system system /dev/blkio/system-background/tasks
+    chown system system /dev/blkio/system-background/cgroup.procs
+    chown system system /dev/blkio/background/tasks
+    chown system system /dev/blkio/background/cgroup.procs
+    chmod 0664 /dev/blkio/top-app/tasks
+    chmod 0664 /dev/blkio/top-app/cgroup.procs
+    chmod 0664 /dev/blkio/foreground/tasks
+    chmod 0664 /dev/blkio/foreground/cgroup.procs
+    chmod 0664 /dev/blkio/system-background/tasks
+    chmod 0664 /dev/blkio/system-background/cgroup.procs
+    chmod 0664 /dev/blkio/background/tasks
+    chmod 0664 /dev/blkio/background/cgroup.procs
+    write /dev/blkio/top-app/blkio.bfq.weight 1000
+    write /dev/blkio/foreground/blkio.bfq.weight 800
+    write /dev/blkio/system-background/blkio.bfq.weight 200
+    write /dev/blkio/background/blkio.bfq.weight 50
+
+    # OPPO UIFirst Lite sysfs permissions
+    chown system system /sys/kernel/p8_uifirst/enable
+    chown system system /sys/kernel/p8_uifirst/ux_tid
+    chown system system /sys/kernel/p8_uifirst/stats
+    chmod 0660 /sys/kernel/p8_uifirst/enable
+    chmod 0660 /sys/kernel/p8_uifirst/ux_tid
+    chmod 0444 /sys/kernel/p8_uifirst/stats
+
 # access permission for wlan
     chown system system /mnt/vendor/persist/WCNSS_qcom_wlan_nv.bin
 
