@@ -52,19 +52,50 @@ public final class DolbyController implements AutoCloseable {
 
     private AudioEffect mEffect;
     private boolean mOpen;
+    private AudioEffect.OnControlStatusChangeListener mControlStatusListener;
+
+    public synchronized void setControlStatusListener(
+            AudioEffect.OnControlStatusChangeListener listener) {
+        mControlStatusListener = listener;
+        if (mEffect != null) {
+            try {
+                mEffect.setControlStatusListener(listener);
+            } catch (Throwable t) {
+                Log.w(TAG, "setControlStatusListener failed", t);
+            }
+        }
+    }
 
     public synchronized boolean open() {
+        return open(false);
+    }
+
+    public synchronized boolean open(boolean enableImmediately) {
         if (mOpen) {
             return true;
         }
         AudioEffect effect = null;
         try {
             effect = new AudioEffect(AudioEffect.EFFECT_TYPE_NULL, DAP_IMPL_UUID, 0, 0);
-            int rc = effect.setEnabled(true);
-            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
-                Log.w(TAG, "Dolby DAP effect died during open()");
-                releaseQuietly(effect);
-                return false;
+            if (mControlStatusListener != null) {
+                effect.setControlStatusListener(mControlStatusListener);
+            }
+            if (enableImmediately) {
+                int rc = effect.setEnabled(true);
+                if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                    Log.w(TAG, "Dolby DAP effect died during open()");
+                    releaseQuietly(effect);
+                    return false;
+                }
+            } else {
+                byte[] probe = new byte[12];
+                putInt(probe, 0, P_DAP_ENABLE);
+                int rc = effect.getParameter(P_DAP_ENABLE + 5, probe);
+                if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                    Log.w(TAG, "Dolby DAP effect died during open() probe");
+                    releaseQuietly(effect);
+                    return false;
+                }
             }
             mEffect = effect;
             mOpen = true;
@@ -76,6 +107,15 @@ public final class DolbyController implements AutoCloseable {
             mOpen = false;
             return false;
         }
+    }
+
+    /** Probes the underlying AudioEffect via IPC to detect audioserver restarts. */
+    public synchronized boolean isAlive() {
+        if (!mOpen || mEffect == null) {
+            return false;
+        }
+        int val = getIntParam(P_DAP_ENABLE, -1);
+        return mOpen && val >= 0;
     }
 
     private static void releaseQuietly(AudioEffect effect) {
@@ -152,7 +192,7 @@ public final class DolbyController implements AutoCloseable {
 
     public synchronized int getDialogEnhancerAmount(int profile) {
         int[] v = getDapInts(profile, P_DE_AMOUNT, 1);
-        return v == null ? 6 : v[0];
+        return v == null ? 7 : v[0];
     }
 
     public synchronized void setBassEnhancer(int profile, boolean enabled) {
@@ -165,14 +205,14 @@ public final class DolbyController implements AutoCloseable {
     }
 
     public synchronized void setSurroundVirtualizer(int profile, boolean enabled) {
-        setDapInt(profile, P_SPK_VIRTUALIZER, enabled ? 1 : 0);
+        /* Match stock Lenovo P8 tuning: keep speaker virtualizer OFF, control headphone only. */
+        setDapInt(profile, P_SPK_VIRTUALIZER, 0);
         setDapInt(profile, P_HP_VIRTUALIZER, enabled ? 1 : 0);
     }
 
     public synchronized boolean getSurroundVirtualizer(int profile) {
-        int[] spk = getDapInts(profile, P_SPK_VIRTUALIZER, 1);
         int[] hp = getDapInts(profile, P_HP_VIRTUALIZER, 1);
-        return (spk != null && spk[0] > 0) || (hp != null && hp[0] > 0);
+        return hp != null && hp[0] > 0;
     }
 
     public synchronized void setVolumeLeveler(int profile, boolean enabled) {

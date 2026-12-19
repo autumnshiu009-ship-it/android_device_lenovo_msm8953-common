@@ -50,52 +50,19 @@ public class DolbyControlService extends Service {
         return mBinder;
     }
 
-    private synchronized Bundle getStateLocked() {
-        final DolbyEngine engine = DolbyEngine.get(this);
-        boolean open = engine.ensureOpen();
-        if (!open) {
-            engine.start();
-        }
-        final DolbyState state = DolbyState.load(this);
-        if (open) {
-            if (!state.initialized) {
-                syncFromEngine(state, engine.controller());
-                state.save(this);
-            }
-            state.apply(engine.controller());
-            open = engine.isOpen();
-        }
-        return stateToBundle(state, open);
+    private Bundle getStateLocked() {
+        final DolbyEngine.StateSnapshot snapshot = DolbyEngine.get(this).getStateSnapshot();
+        return stateToBundle(snapshot.state, snapshot.engineOpen);
     }
 
-    private synchronized boolean applyStateLocked(Bundle bundle) {
+    private boolean applyStateLocked(Bundle bundle) {
         final DolbyState state = bundleToState(bundle);
         state.initialized = true;
-        state.save(this);
-        return DolbyEngine.get(this).apply(state);
+        return DolbyEngine.get(this).applyState(state);
     }
 
-    private synchronized boolean isEngineOpenLocked() {
+    private boolean isEngineOpenLocked() {
         return DolbyEngine.get(this).isOpen();
-    }
-
-    private static void syncFromEngine(DolbyState state, DolbyController controller) {
-        final int profile = controller.getProfile();
-        if (profile >= 0 && profile < DolbyState.PROFILE_COUNT) {
-            state.profile = profile;
-        }
-        state.master = controller.getMasterEnabled();
-        state.dialog = controller.getDialogEnhancerEnabled(state.profile);
-        state.dialogAmount = clamp(controller.getDialogEnhancerAmount(state.profile), 0, 16);
-        state.bass = controller.getBassEnhancer(state.profile);
-        state.surround = controller.getSurroundVirtualizer(state.profile);
-        state.leveler = controller.getVolumeLeveler(state.profile);
-        state.geq = controller.getGraphicEqEnabled(state.profile);
-        final int[] bands = controller.getGraphicEqBands(state.profile);
-        if (bands != null && bands.length == DolbyState.BAND_COUNT) {
-            System.arraycopy(bands, 0, state.geqBands, 0, DolbyState.BAND_COUNT);
-        }
-        state.initialized = true;
     }
 
     private static Bundle stateToBundle(DolbyState state, boolean engineOpen) {
