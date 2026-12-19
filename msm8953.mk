@@ -343,6 +343,9 @@ PRODUCT_DEX_PREOPT_BOOT_IMAGE_PROFILE_LOCATION := frameworks/base/boot/boot-imag
 # prebuilts/apps/README.md.
 $(call inherit-product, device/lenovo/msm8953-common/prebuilts/apps/apps.mk)
 
+# build92: built-in Lawnchair Quickstep launcher replacing Trebuchet.
+$(call inherit-product, device/lenovo/msm8953-common/prebuilts/lawnchair/lawnchair.mk)
+
 # build61: PinyinIME is a bundled system app with compressed JNI libraries in
 # its APK. PackageManager does not extract those for a non-updated system app
 # (isSystemApp && !isUpdatedSystemApp -> extractLibs=false); for this

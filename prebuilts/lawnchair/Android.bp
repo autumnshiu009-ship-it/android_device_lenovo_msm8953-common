@@ -1,0 +1,60 @@
+// build92: built-in Lawnchair 16-dev Quickstep launcher (P8 patched APK).
+//
+// The APK is prebuilt, presigned and preprocessed so the build copies it
+// byte-for-byte and preserves its v2/v3 signatures (patch.keystore) and
+// uncompressed JNI layout. Keeping the same signing certificate as the
+// earlier QuickSwitch module means a dirty flash keeps existing
+// /data/user/*/app.lawnchair.nightly data and the HOME role grant.
+//
+// It installs as a privileged product app (/product/priv-app/Lawnchair).
+// Its privapp allowlist must live in the same product partition
+// (/product/etc/permissions); the hidden-API whitelist goes to
+// /product/etc/sysconfig. The overrides list removes the LineageOS
+// Trebuchet launcher and its RRO from PRODUCT_PACKAGES (the Make
+// module-overrides pass runs after product inheritance expansion, like Via
+// overriding Jelly/Browser2).
+
+android_app_import {
+    name: "Lawnchair",
+    apk: "Lawnchair.apk",
+    presigned: true,
+    preprocessed: true,
+    skip_preprocessed_apk_checks: true,
+    privileged: true,
+    product_specific: true,
+    overrides: [
+        "Home",
+        "Launcher2",
+        "Launcher3",
+        "Launcher3QuickStep",
+        "Launcher3Go",
+        "Launcher3QuickStepGo",
+        "QuickSearchBox",
+        "TrebuchetQuickStep",
+        "TrebuchetQuickStepGo",
+        "TrebuchetOverlay",
+    ],
+    required: [
+        "privapp_whitelist_app.lawnchair.nightly",
+        "hiddenapi_whitelist_app.lawnchair.nightly",
+    ],
+    dex_preopt: {
+        enabled: false,
+    },
+}
+
+prebuilt_etc {
+    name: "privapp_whitelist_app.lawnchair.nightly",
+    src: "privapp-permissions-app.lawnchair.nightly.xml",
+    filename: "privapp-permissions-app.lawnchair.nightly.xml",
+    sub_dir: "permissions",
+    product_specific: true,
+}
+
+prebuilt_etc {
+    name: "hiddenapi_whitelist_app.lawnchair.nightly",
+    src: "app.lawnchair.nightly-hiddenapi-package-whitelist.xml",
+    filename: "app.lawnchair.nightly-hiddenapi-package-whitelist.xml",
+    sub_dir: "sysconfig",
+    product_specific: true,
+}
