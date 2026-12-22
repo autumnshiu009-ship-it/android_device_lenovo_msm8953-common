@@ -62,6 +62,7 @@
         <permission name="app.lawnchair.nightly.permission.WRITE_SETTINGS"/>
         <permission name="app.lawnchair.nightly.permission.GRID_CONTROL"/>
         <permission name="android.permission.CAPTURE_BLACKOUT_CONTENT"/>
+        <permission name="android.permission.LOCK_DEVICE"/>
         <permission name="app.lawnchair.nightly.DYNAMIC_RECEIVER_NOT_EXPORTED_PERMISSION"/>
     </privapp-permissions>
 </permissions>

@@ -4,8 +4,9 @@
 
 # Audio
 audio.deep_buffer.media=true
+audio.offload.disable=true
 audio.offload.min.duration.secs=30
-audio.offload.video=true
+audio.offload.video=false
 persist.vendor.audio.fluence.speaker=true
 persist.vendor.audio.fluence.voicecall=true
 persist.vendor.audio.fluence.voicerec=false
@@ -17,10 +18,10 @@ vendor.audio.flac.sw.decoder.24bit=true
 vendor.audio.hal.boot.timeout.ms=20000
 vendor.audio.hw.aac.encoder=true
 vendor.audio.offload.buffer.size.kb=64
-vendor.audio.offload.gapless.enabled=true
+vendor.audio.offload.gapless.enabled=false
 vendor.audio.offload.multiaac.enable=true
 vendor.audio.offload.multiple.enabled=false
-vendor.audio.offload.track.enable=true
+vendor.audio.offload.track.enable=false
 vendor.audio.parser.ip.buffer.size=262144
 vendor.audio.playback.mch.downsample=true
 vendor.audio.safx.pbe.enabled=true

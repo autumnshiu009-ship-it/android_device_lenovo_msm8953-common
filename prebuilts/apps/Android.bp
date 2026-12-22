@@ -101,7 +101,7 @@ prebuilt_etc {
     sub_dir: "p8-preinstall",
 }
 
-// build64 / P1-7: Sonify 0.2.8 (music app). The upstream APK was signed with
+// build64 / build96: Sonify 0.3.0 (music app). The upstream APK was signed with
 // the public Android Debug keystore (CN=Android Debug). Re-sign it at build
 // time with our private PRODUCT_DEFAULT_DEV_CERTIFICATE (releasekey) via an
 // intermediate android_app_import (not listed in PRODUCT_PACKAGES, so never

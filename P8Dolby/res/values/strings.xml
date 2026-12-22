@@ -2,4 +2,50 @@
 <resources>
     <string name="app_name">杜比全景声</string>
     <string name="tile_label">杜比音效</string>
+    <string name="tile_off">已关闭</string>
+
+    <string name="master_title">杜比全景声</string>
+    <string name="status_active_fmt">%1$s · %2$s</string>
+    <string name="status_off">已关闭 · 原声直通</string>
+    <string name="status_engine_connecting">正在连接杜比引擎…</string>
+
+    <string name="section_spectrum">实时音频频谱与均衡器</string>
+    <string name="spectrum_live">实时波动</string>
+    <string name="spectrum_idle">待机 · 播放音频后显示波动</string>
+    <string name="spectrum_hint">手指直接在频谱上滑动即可实时绘制 20 段均衡器曲线</string>
+    <string name="geq_toggle">自定义图形均衡器</string>
+
+    <string name="section_profile">场景模式</string>
+    <string name="profile_dynamic">动态</string>
+    <string name="profile_movie">电影</string>
+    <string name="profile_music">音乐</string>
+    <string name="profile_custom">自定义</string>
+    <string name="profile_game">游戏</string>
+
+    <string name="section_ieq">智能均衡器 (IEQ)</string>
+    <string name="ieq_off">关闭</string>
+    <string name="ieq_focused">聚焦</string>
+    <string name="ieq_open">开放</string>
+    <string name="ieq_rich">丰富</string>
+
+    <string name="geq_flat">平直</string>
+    <string name="geq_bass">低音增强</string>
+    <string name="geq_vocal">人声</string>
+    <string name="geq_rock">摇滚</string>
+    <string name="geq_custom">自定义</string>
+
+    <string name="section_enhance">声音增强</string>
+    <string name="leveler_title">音量调节器</string>
+    <string name="leveler_summary">自动平衡不同应用与曲目的响度，高音量不破音</string>
+    <string name="dialog_title">对白增强</string>
+    <string name="dialog_summary">突出电影与视频中的人声清晰度</string>
+    <string name="dialog_strength">人声强度</string>
+    <string name="surround_title">环绕虚拟器</string>
+    <string name="surround_summary">连接耳机时扩展环绕声场空间感</string>
+    <string name="bass_title">低音增强</string>
+    <string name="bass_summary">加强低频下潜与鼓点厚度</string>
+    <string name="bass_summary_speaker_disabled">内置扬声器已自动禁用（防破音），接耳机/外设时可用</string>
+
+    <string name="action_reset">重置</string>
+    <string name="toast_reset_done">已恢复当前模式的原厂调音</string>
 </resources>

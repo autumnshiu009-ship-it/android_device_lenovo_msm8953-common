@@ -1,1 +1,2 @@
 allow kernel kernel:capability { kill };
+dontaudit kernel device:dir write;

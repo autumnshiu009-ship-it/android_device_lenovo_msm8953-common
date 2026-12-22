@@ -63,9 +63,8 @@
             <apply effect="ns"/>
         </stream>
     </preprocess>
-    <postprocess>
-        <stream type="music">
-            <apply effect="dap"/>
-        </stream>
-    </postprocess>
+    <!-- Dolby DAP runs strictly as a single global session-0 insert effect owned
+         by persistent P8Dolby (matching stock Android 6.0 audio_effects_vendor.conf).
+         Do NOT attach dap in <postprocess><stream type="music"> or deep_buffer
+         music tracks run libswdap.so TWICE in series (double AO/volmax/leveler/regulator). -->
 </audio_effects_conf>

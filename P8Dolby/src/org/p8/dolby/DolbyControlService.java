@@ -6,11 +6,7 @@ import android.os.Bundle;
 import android.os.IBinder;
 
 /**
- * Exported binding service used by the embedded Settings UI.
- *
- * <p>The persistent {@link DolbyEngine} owns the DAP AudioEffect; this service only exposes
- * snapshots of the persisted {@link DolbyState} and applies new snapshots to the shared engine
- * so Settings never opens a second AudioEffect instance.
+ * Exported binding service for backward compatibility with Settings / external callers.
  */
 public class DolbyControlService extends Service {
     public static final String ACTION_CONTROL = "org.p8.dolby.action.CONTROL";
@@ -19,6 +15,7 @@ public class DolbyControlService extends Service {
     public static final String KEY_INITIALIZED = "initialized";
     public static final String KEY_MASTER = "master";
     public static final String KEY_PROFILE = "profile";
+    public static final String KEY_IEQ_PRESET = "ieq_preset";
     public static final String KEY_DIALOG = "dialog";
     public static final String KEY_DIALOG_AMOUNT = "dialog_amount";
     public static final String KEY_BASS = "bass";
@@ -27,6 +24,7 @@ public class DolbyControlService extends Service {
     public static final String KEY_GEQ = "geq";
     public static final String KEY_GEQ_PRESET = "geq_preset";
     public static final String KEY_GEQ_BANDS = "geq_bands";
+    public static final String KEY_RESET_PROFILE = "reset_profile";
 
     private final IDolbyControl.Stub mBinder = new IDolbyControl.Stub() {
         @Override
@@ -56,6 +54,9 @@ public class DolbyControlService extends Service {
     }
 
     private boolean applyStateLocked(Bundle bundle) {
+        if (bundle != null && bundle.getBoolean(KEY_RESET_PROFILE, false)) {
+            return DolbyEngine.get(this).resetCurrentProfile().engineOpen;
+        }
         final DolbyState state = bundleToState(bundle);
         state.initialized = true;
         return DolbyEngine.get(this).applyState(state);
@@ -71,6 +72,7 @@ public class DolbyControlService extends Service {
         b.putBoolean(KEY_INITIALIZED, state.initialized);
         b.putBoolean(KEY_MASTER, state.master);
         b.putInt(KEY_PROFILE, state.profile);
+        b.putInt(KEY_IEQ_PRESET, state.ieqPreset);
         b.putBoolean(KEY_DIALOG, state.dialog);
         b.putInt(KEY_DIALOG_AMOUNT, state.dialogAmount);
         b.putBoolean(KEY_BASS, state.bass);
@@ -90,6 +92,8 @@ public class DolbyControlService extends Service {
         state.master = bundle.getBoolean(KEY_MASTER, state.master);
         state.profile = clamp(bundle.getInt(KEY_PROFILE, state.profile),
                 0, DolbyState.PROFILE_COUNT - 1);
+        state.ieqPreset = clamp(bundle.getInt(KEY_IEQ_PRESET, state.ieqPreset),
+                0, DolbyState.IEQ_PRESET_NAMES.length - 1);
         state.dialog = bundle.getBoolean(KEY_DIALOG, state.dialog);
         state.dialogAmount = clamp(bundle.getInt(KEY_DIALOG_AMOUNT, state.dialogAmount), 0, 16);
         state.bass = bundle.getBoolean(KEY_BASS, state.bass);

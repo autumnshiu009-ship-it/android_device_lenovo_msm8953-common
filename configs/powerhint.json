@@ -43,7 +43,7 @@
         "7",
         "8"
       ],
-      "DefaultIndex": 5,
+      "DefaultIndex": 4,
       "ResetOnInit": true
     },
     {
@@ -75,7 +75,7 @@
       "PowerHint": "INTERACTION",
       "Node": "CPUMinFreq",
       "Duration": 0,
-      "Value": "1804800"
+      "Value": "2016000"
     },
     {
       "PowerHint": "INTERACTION",
@@ -138,6 +138,12 @@
       "Value": "1401600"
     },
     {
+      "PowerHint": "LOW_POWER",
+      "Node": "GPUMinPwrLevel",
+      "Duration": 0,
+      "Value": "8"
+    },
+    {
       "PowerHint": "SUSTAINED_PERFORMANCE",
       "Node": "CPUMaxFreq",
       "Duration": 0,
@@ -175,6 +181,12 @@
     },
     {
       "PowerHint": "DISPLAY_INACTIVE",
+      "Node": "CPUMinFreq",
+      "Duration": 0,
+      "Value": "652800"
+    },
+    {
+      "PowerHint": "DISPLAY_INACTIVE",
       "Node": "CPUMaxFreq",
       "Duration": 0,
       "Value": "1401600"
@@ -192,6 +204,18 @@
       "Value": "0"
     },
     {
+      "PowerHint": "DISPLAY_INACTIVE",
+      "Node": "GPUMinPwrLevel",
+      "Duration": 0,
+      "Value": "8"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Node": "CPUMinFreq",
+      "Duration": 0,
+      "Value": "652800"
+    },
+    {
       "PowerHint": "DEVICE_IDLE",
       "Node": "CPUMaxFreq",
       "Duration": 0,
@@ -208,12 +232,18 @@
       "Node": "TASchedtunePreferIdle",
       "Duration": 0,
       "Value": "0"
+    },
+    {
+      "PowerHint": "DEVICE_IDLE",
+      "Node": "GPUMinPwrLevel",
+      "Duration": 0,
+      "Value": "8"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
       "Node": "CPUMinFreq",
       "Duration": 80,
-      "Value": "1689600"
+      "Value": "1804800"
     },
     {
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",

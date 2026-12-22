@@ -25,8 +25,8 @@
 #         the log line records it and the manual command in the report is used.
 
 TAG=p8_perf
-MARKER_KEY=p8_perf_done_v5
-MARKER_FILE=/data/local/tmp/p8_perf_done_v5
+MARKER_KEY=p8_perf_done_v6
+MARKER_FILE=/data/local/tmp/p8_perf_done_v6
 
 PATH=/system/bin:/system/xbin
 export PATH
@@ -70,17 +70,14 @@ done
 # the current value is empty or the previous 32 default; the marker prevents
 # overriding a user's later choice on every boot.
 cur=$(/system/bin/settings get --user 0 global activity_manager_constants 2>/dev/null)
-if [ "$cur" = "null" ] || [ -z "$cur" ] || [ "$cur" = "max_cached_processes=32" ]; then
+if [ "$cur" = "null" ] || [ -z "$cur" ] || [ "$cur" = "max_cached_processes=32" ] \
+        || [ "$cur" = "max_cached_processes=24" ]; then
     /system/bin/settings put --user 0 global activity_manager_constants \
-        "max_cached_processes=24"
+        "max_cached_processes=16"
 fi
-# build85 P0-3: Android 15 updateMaxCachedProcesses() reads only
-# DeviceConfig activity_manager:max_cached_processes (or the
-# config_customizedMaxCachedProcesses overlay default), not the legacy
-# Settings.Global activity_manager_constants string above. The overlay gives
-# 24 from boot; pin DeviceConfig to 24 too so dirty flashes converge and the
-# DeviceConfig listener updates CUR_MAX_CACHED_PROCESSES immediately.
-/system/bin/cmd device_config put activity_manager max_cached_processes 24 \
+# build95: pin DeviceConfig max_cached_processes=16 on 3 GB RAM to cut
+# ZRAM/compaction churn while keeping recent apps resident.
+/system/bin/cmd device_config put activity_manager max_cached_processes 16 \
     >/dev/null 2>&1 || log_msg "device_config max_cached_processes write failed"
 cur=$(/system/bin/settings get --user 0 global cached_apps_freezer 2>/dev/null)
 if [ "$cur" != "enabled" ]; then
@@ -97,9 +94,12 @@ fi
 /system/bin/cmd device_config put activity_manager use_compaction true \
     >/dev/null 2>&1 || log_msg "device_config use_compaction write failed"
 
-# B60-06: dex2oat Via once (best effort; ART service may require root).
+# B60-06/build95: dex2oat Via & Lawnchair once (best effort; Lawnchair is also
+# AOT-preopted in the ROM image).
 /system/bin/pm compile -m speed -f mark.via >/dev/null 2>&1 \
     || log_msg "pm compile mark.via failed (shell permission?)"
+/system/bin/pm compile -m speed app.lawnchair.nightly >/dev/null 2>&1 \
+    || log_msg "pm compile app.lawnchair.nightly failed (shell permission?)"
 
 settings_rc=0
 /system/bin/settings put --user 0 global "$MARKER_KEY" 1 || settings_rc=1

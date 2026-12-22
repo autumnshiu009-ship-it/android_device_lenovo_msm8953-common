@@ -34,12 +34,12 @@ function 8953_sched_dcvs_eas()
     echo "schedutil" > /sys/devices/system/cpu/cpu0/cpufreq/scaling_governor
     echo 500 > /sys/devices/system/cpu/cpufreq/schedutil/up_rate_limit_us
     echo 20000 > /sys/devices/system/cpu/cpufreq/schedutil/down_rate_limit_us
-    echo 1689600 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
-    echo 80 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
+    echo 1804800 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_freq
+    echo 75 > /sys/devices/system/cpu/cpufreq/schedutil/hispeed_load
     echo 1 > /sys/devices/system/cpu/cpufreq/schedutil/iowait_boost_enable
 
-    echo "0:1401600" > /sys/module/cpu_boost/parameters/input_boost_freq
-    echo 100 > /sys/module/cpu_boost/parameters/input_boost_ms
+    echo "0:1804800" > /sys/module/cpu_boost/parameters/input_boost_freq
+    echo 150 > /sys/module/cpu_boost/parameters/input_boost_ms
 }
 
 function 8917_sched_dcvs_eas()

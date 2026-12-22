@@ -231,8 +231,8 @@
         <volmax-boost value="120" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="1" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -249,8 +249,8 @@
         <volmax-boost value="91" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -267,8 +267,8 @@
         <volmax-boost value="144" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="4" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -298,8 +298,8 @@
         <volmax-boost value="75" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="1" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -316,8 +316,8 @@
         <volmax-boost value="91" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="true" />
         <bass-enhancer-enable value="false" />
@@ -334,8 +334,8 @@
         <volmax-boost value="144" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="7" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -365,8 +365,8 @@
         <volmax-boost value="120" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="1" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -383,8 +383,8 @@
         <volmax-boost value="91" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -401,8 +401,8 @@
         <volmax-boost value="144" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="4" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -432,8 +432,8 @@
         <volmax-boost value="144" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="5" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -450,8 +450,8 @@
         <volmax-boost value="70" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -468,8 +468,8 @@
         <volmax-boost value="144" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="5" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -499,8 +499,8 @@
         <volmax-boost value="94" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -517,8 +517,8 @@
         <volmax-boost value="98" />
         <volume-leveler-enable value="false" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="true" />
         <bass-enhancer-enable value="false" />
@@ -535,8 +535,8 @@
         <volmax-boost value="144" />
         <volume-leveler-enable value="true" />
         <volume-leveler-amount value="0" />
-        <volume-leveler-in-target value="-256" />
-        <volume-leveler-out-target value="-256" />
+        <volume-leveler-in-target value="-320" />
+        <volume-leveler-out-target value="-320" />
         <graphic-equalizer-enable value="false" />
         <virtualizer-enable value="false" />
         <bass-enhancer-enable value="false" />
@@ -625,7 +625,7 @@
       <regulator-overdrive value="0" />
       <regulator-timbre-preservation value="12" />
       <regulator-relaxation-amount value="96" />
-      <virtual-bass-mode value="3" />
+      <virtual-bass-mode value="0" />
       <virtual-bass-overall-gain value="0" />
       <virtual-bass-slope-gain value="0" />
       <virtual-bass-mix-freqs frequency_low="94" frequency_high="469" />
@@ -642,7 +642,7 @@
       <regulator-speaker-dist-enable value="true" />
     </data>
   </tuning>
-  <tuning name="Speaker_portrait" classification="internal_speaker" endpoint_type="speaker" mono_device="false" has_sub="false" tuned_rate="48000" operating_mode="normal" profile_restrictions="none">
+  <tuning name="Speaker_portrait" classification="internal_speaker" endpoint_type="speaker" mono_device="false" has_sub="false" tuned_rate="48000" operating_mode="normal" profile_restrictions="none" output_channels="2">
     <device_id id="Speaker_portrait" endpoint_port="internal_speaker" />
     <data>
       <audio-optimizer-bands>
@@ -721,7 +721,7 @@
       <regulator-overdrive value="0" />
       <regulator-timbre-preservation value="12" />
       <regulator-relaxation-amount value="96" />
-      <virtual-bass-mode value="3" />
+      <virtual-bass-mode value="0" />
       <virtual-bass-overall-gain value="0" />
       <virtual-bass-slope-gain value="0" />
       <virtual-bass-mix-freqs frequency_low="94" frequency_high="469" />
@@ -741,9 +741,7 @@
   <tuning name="Headphone" classification="unknown_headphone" endpoint_type="headphone" mono_device="false" has_sub="false" tuned_rate="48000" operating_mode="normal" profile_restrictions="none">
     <device_id id="headphone_usb" endpoint_port="usb" />
     <device_id id="headphone_port" endpoint_port="headphone_port" />
-    <device_id id="usb" endpoint_port="usb" />
     <device_id id="headphone_bluetooth" endpoint_port="bluetooth" />
-    <device_id id="bluetooth" endpoint_port="bluetooth" />
     <data>
       <audio-optimizer-bands>
         <band_optimizer frequency="47" gain_left="48" gain_right="48" gain_center="48" gain_lfe="48" gain_left_surround="48" gain_right_surround="48" gain_left_rear_surround="48" gain_right_rear_surround="48" gain_left_top_middle="48" gain_right_top_middle="48" />
@@ -804,7 +802,7 @@
       <regulator-overdrive value="0" />
       <regulator-timbre-preservation value="12" />
       <regulator-relaxation-amount value="96" />
-      <virtual-bass-mode value="3" />
+      <virtual-bass-mode value="0" />
       <virtual-bass-overall-gain value="0" />
       <virtual-bass-slope-gain value="0" />
       <virtual-bass-mix-freqs frequency_low="99" frequency_high="281" />
@@ -822,6 +820,8 @@
     </data>
   </tuning>
   <tuning name="Unknown" classification="unknown_default" endpoint_type="other" mono_device="false" has_sub="false" tuned_rate="48000" operating_mode="normal" profile_restrictions="none">
+    <device_id id="bluetooth" endpoint_port="bluetooth" />
+    <device_id id="usb" endpoint_port="usb" />
     <device_id id="miracast" endpoint_port="miracast" />
     <device_id id="hdmi" endpoint_port="hdmi" />
     <data>
@@ -884,7 +884,7 @@
       <regulator-overdrive value="0" />
       <regulator-timbre-preservation value="12" />
       <regulator-relaxation-amount value="96" />
-      <virtual-bass-mode value="3" />
+      <virtual-bass-mode value="0" />
       <virtual-bass-overall-gain value="0" />
       <virtual-bass-slope-gain value="0" />
       <virtual-bass-mix-freqs frequency_low="94" frequency_high="469" />

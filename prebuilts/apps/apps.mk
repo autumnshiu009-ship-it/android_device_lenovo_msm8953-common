@@ -13,7 +13,7 @@
 #   Legado     io.legado.app.release          3.24.022412       user app preinstall
 #   Bilibili   com.bilibili.bilithings        2.7.20            user app preinstall
 #   LocalSend  org.localsend.localsend_app    1.19.0            user app preinstall
-#   Sonify     com.sonify.music               0.2.8 (16)        user app preinstall (build64)
+#   Sonify     com.sonify.music               0.3.0 (22)        user app preinstall (build96)
 #   (Magisk was a user app preinstall in build63/64; removed in build65.)
 #
 # Via and PinyinIME are android_app_import modules (product/app). The other

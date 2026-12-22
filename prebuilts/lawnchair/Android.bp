@@ -38,8 +38,13 @@ android_app_import {
         "privapp_whitelist_app.lawnchair.nightly",
         "hiddenapi_whitelist_app.lawnchair.nightly",
     ],
+    optional_uses_libs: [
+        "androidx.window.extensions",
+        "androidx.window.sidecar",
+    ],
     dex_preopt: {
-        enabled: false,
+        enabled: true,
+        profile_guided: false,
     },
 }
 

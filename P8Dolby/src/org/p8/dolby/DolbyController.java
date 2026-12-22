@@ -1,22 +1,15 @@
 /*
- * Lightweight Dolby DAX3 (DAP) controller for Lenovo P8 / TB-8703F.
+ * Dolby DAX3 (DAPv2 2.7.0.6) controller for Lenovo P8 / TB-8703F.
  *
- * The Moto dms@1.0 service on this ROM exposes the standard Dolby DAP
- * parameter block through the "dap" AudioEffect (implementation UUID
- * 9d4921da-8225-4f29-aefa-39537a04bcaa).  The protocol implemented here is
- * byte-for-byte the one used by Motorola's own daxService
- * (com.dolby.daxservice.DolbyAudioEffect):
+ * The Moto dms@1.0 service exposes the standard Dolby DAP parameter block
+ * through the "dap" AudioEffect (UUID 9d4921da-8225-4f29-aefa-39537a04bcaa):
  *
- *   set: AudioEffect.setParameter(5, [0x01000000, count, profile, paramId, v0..vN])
- *   get: AudioEffect.getParameter(0x01000005 | (profile << 8) | (paramId << 16), buf)
- *   global int/bool: setParameter(5, [paramId, 1, value]) / getParameter(paramId + 5, buf)
- *
- * Parameter ids come from daxService's DsParams enum (0x65..0x6f), which is
- * the DAP2 public parameter table supported by libswdap.so ("DAP2v").
- *
- * The effect is opened on the global output mix (session 0) only while the
- * settings screen / tile / boot restore is active, then released.  No
- * process or service is kept running in the background.
+ *   set:    AudioEffect.setParameter(5, [0x01000000, count, profile, paramId, v0..vN])
+ *   get:    AudioEffect.getParameter(0x01000005 | (profile << 8) | (paramId << 16), buf)
+ *   global: setParameter(5, [paramId, 1, value]) / getParameter(paramId + 5, buf)
+ *   pregain:  setParameter(16, [volumeQ24])        -> EffectContext::setPregain()
+ *   rotation: setParameter(5, [0x0e000000, 1, deg]) -> EffectDap::setRotation()
+ *   reset:    setParameter(5, [0x0c000000, 1, prof]) -> DsManager::resetProfile()
  */
 package org.p8.dolby;
 
@@ -31,24 +24,27 @@ public final class DolbyController implements AutoCloseable {
     private static final UUID DAP_IMPL_UUID =
             UUID.fromString("9d4921da-8225-4f29-aefa-39537a04bcaa");
     private static final int CMD_SET_PARAM = 5;
+    private static final int CMD_SET_PREGAIN = 16;
     private static final int DAP_BLOCK_MAGIC = 0x01000000;
     private static final int DAP_GET_BASE = 0x01000005;
 
-    /* DsParams (daxService 04.03.01) */
-    public static final int P_DAP_ENABLE = 0x00;        /* global, not per profile */
+    /* DsParams (daxService 04.03.01 / libdlbdsservice.so) */
+    public static final int P_DAP_ENABLE = 0x00;        /* global */
     public static final int P_HP_VIRTUALIZER = 0x65;
     public static final int P_SPK_VIRTUALIZER = 0x66;
     public static final int P_VOLUME_LEVELER = 0x67;
-    public static final int P_IEQ_PRESET = 0x68;
+    public static final int P_IEQ_PRESET = 0x68;        /* 0=off, 1=detailed(focused), 2=balanced(open), 3=warm(rich) */
     public static final int P_DE_ENABLE = 0x69;
     public static final int P_GEQ_ENABLE = 0x6a;
-    public static final int P_IEQ_AMOUNT = 0x6b;
-    public static final int P_DE_AMOUNT = 0x6c;
-    public static final int P_DE_DUCKING = 0x6d;
-    public static final int P_GEQ_BANDS = 0x6e;
+    public static final int P_IEQ_AMOUNT = 0x6b;        /* 0..16 */
+    public static final int P_DE_AMOUNT = 0x6c;         /* 0..16 */
+    public static final int P_DE_DUCKING = 0x6d;        /* 0..16 */
+    public static final int P_GEQ_BANDS = 0x6e;         /* 20 x 1/16 dB */
     public static final int P_BASS_ENABLE = 0x6f;
-    public static final int P_PROFILE = 0xa000000;      /* global */
-    public static final int P_NUM_PROFILES = 0x3000000; /* global */
+    public static final int P_NUM_PROFILES = 0x03000000; /* global */
+    public static final int P_PROFILE = 0x0a000000;      /* global */
+    public static final int P_RESET_PROFILE = 0x0c000000;/* global */
+    public static final int P_ROTATION = 0x0e000000;     /* libswdap local: 0/90/180/270 */
 
     private AudioEffect mEffect;
     private boolean mOpen;
@@ -153,8 +149,44 @@ public final class DolbyController implements AutoCloseable {
         setIntParam(P_PROFILE, profile);
     }
 
+    public synchronized void resetProfile(int profile) {
+        setIntParam(P_RESET_PROFILE, clamp(profile, 0, DolbyState.PROFILE_COUNT - 1));
+    }
+
     public synchronized int getNumProfiles() {
         return getIntParam(P_NUM_PROFILES, 5);
+    }
+
+    /**
+     * Pushes external AudioMixer volume (Q24 linear: 16777216 = 0 dB) into
+     * libswdap.so EffectContext::setPregain() (paramId 16 -> dap_cpdp_pregain_set),
+     * matching stock Android 6.0 EffectDapController so Volume Leveler and
+     * Audio Regulator track true acoustic output headroom.
+     */
+    public synchronized void setPregain(int volumeQ24) {
+        if (!mOpen) {
+            return;
+        }
+        byte[] buf = new byte[4];
+        putInt(buf, 0, clamp(volumeQ24, 0, 1 << 24));
+        try {
+            int rc = mEffect.setParameter(CMD_SET_PREGAIN, buf);
+            if (rc == AudioEffect.ERROR_DEAD_OBJECT) {
+                Log.w(TAG, "setPregain returned ERROR_DEAD_OBJECT, closing effect");
+                close();
+            }
+        } catch (Throwable t) {
+            Log.w(TAG, "setPregain failed", t);
+        }
+    }
+
+    /**
+     * Reports display rotation (0 / 90 / 180 / 270 degrees) to libswdap.so
+     * EffectDap::setRotation() so stereo speaker L/R swap activates cleanly on 270°.
+     */
+    public synchronized void setRotation(int degrees) {
+        int normalized = ((degrees % 360) + 360) % 360;
+        setIntParam(P_ROTATION, normalized);
     }
 
     public synchronized void setMasterEnabled(boolean enabled) {
@@ -228,8 +260,18 @@ public final class DolbyController implements AutoCloseable {
         setDapInt(profile, P_IEQ_PRESET, clamp(preset, 0, 3));
     }
 
+    public synchronized int getIeqPreset(int profile) {
+        int[] v = getDapInts(profile, P_IEQ_PRESET, 1);
+        return v == null ? 0 : clamp(v[0], 0, 3);
+    }
+
     public synchronized void setIeqAmount(int profile, int amount) {
-        setDapInt(profile, P_IEQ_AMOUNT, clamp(amount, 0, 10));
+        setDapInt(profile, P_IEQ_AMOUNT, clamp(amount, 0, 16));
+    }
+
+    public synchronized int getIeqAmount(int profile) {
+        int[] v = getDapInts(profile, P_IEQ_AMOUNT, 1);
+        return v == null ? 10 : clamp(v[0], 0, 16);
     }
 
     public synchronized void setGraphicEqEnabled(int profile, boolean enabled) {

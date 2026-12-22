@@ -21,5 +21,7 @@ rm -rf /vendor/firmware/variant
 if [ "$baseband" = "apq" ]; then
     rm -f /vendor/etc/permissions/android.hardware.telephony.cdma.xml \
           /vendor/etc/permissions/android.hardware.telephony.gsm.xml \
-          /vendor/etc/permissions/android.hardware.telephony.ims.xml
+          /vendor/etc/permissions/android.hardware.telephony.ims.xml \
+          /vendor/etc/init/qcrild.rc \
+          /vendor/etc/init/init-qcril-data.rc
 fi

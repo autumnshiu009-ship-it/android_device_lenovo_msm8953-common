@@ -19,8 +19,8 @@
 # DRM until it is validated on a flashed build.
 
 TAG=p8_apq_trim
-MARKER_KEY=p8_apq_trim_v1
-MARKER_FILE=/data/local/tmp/p8_apq_trim_v1
+MARKER_KEY=p8_apq_trim_v2
+MARKER_FILE=/data/local/tmp/p8_apq_trim_v2
 
 PACKAGES="
 com.qualcomm.qti.cne
@@ -31,6 +31,7 @@ com.qualcomm.qcrilmsgtunnel
 com.android.ons
 com.android.stk
 com.android.phone
+com.android.imsserviceentitlement
 "
 
 PATH=/system/bin:/system/xbin

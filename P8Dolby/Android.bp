@@ -8,10 +8,25 @@ android_app {
         local_include_dirs: ["src"],
     },
     resource_dirs: ["res"],
+    static_libs: [
+        "androidx.appcompat_appcompat",
+        "androidx.core_core",
+        "com.google.android.material_material",
+    ],
     platform_apis: true,
     certificate: "platform",
     privileged: true,
+    required: [
+        "default_permissions_org.p8.dolby",
+    ],
     optimize: {
         enabled: false,
     },
+}
+
+prebuilt_etc {
+    name: "default_permissions_org.p8.dolby",
+    sub_dir: "default-permissions",
+    src: "default-permissions-org.p8.dolby.xml",
+    filename_from_src: true,
 }

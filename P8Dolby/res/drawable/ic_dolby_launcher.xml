@@ -1,0 +1,20 @@
+<?xml version="1.0" encoding="utf-8"?>
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="48dp"
+    android:height="48dp"
+    android:viewportWidth="48"
+    android:viewportHeight="48">
+    <path
+        android:fillColor="#FF11294D"
+        android:pathData="M24,24m-22,0a22,22 0,1 1,44 0a22,22 0,1 1,-44 0" />
+    <!-- Iconic twin opposing D curves + subtle acoustic arc -->
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M11.5,16.5h4.2c4.4,0 7.6,3.1 7.6,7.5s-3.2,7.5 -7.6,7.5h-4.2zM14.8,19.4v9.2h0.9c2.6,0 4.3,-1.8 4.3,-4.6s-1.7,-4.6 -4.3,-4.6z" />
+    <path
+        android:fillColor="#FFFFFFFF"
+        android:pathData="M36.5,16.5h-4.2c-4.4,0 -7.6,3.1 -7.6,7.5s3.2,7.5 7.6,7.5h4.2zM33.2,19.4v9.2h-0.9c-2.6,0 -4.3,-1.8 -4.3,-4.6s1.7,-4.6 4.3,-4.6z" />
+    <path
+        android:fillColor="#FF64B5F6"
+        android:pathData="M16,35.2c2.5,1.2 5.2,1.8 8,1.8s5.5,-0.6 8,-1.8l-1.1,-2.1c-2.1,1 -4.4,1.5 -6.9,1.5s-4.8,-0.5 -6.9,-1.5z" />
+</vector>

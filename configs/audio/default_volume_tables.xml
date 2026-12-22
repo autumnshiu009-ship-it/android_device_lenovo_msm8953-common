@@ -47,18 +47,15 @@
         <point>100,0</point>
     </reference>
     <reference name="DEFAULT_DEVICE_CATEGORY_SPEAKER_VOLUME_CURVE">
-    <!-- Default is Speaker Media Volume Curve -->
-        <point>1,-5800</point>
-        <point>20,-4000</point>
-        <point>60,-1700</point>
-        <!-- P8 stock-Dolby build: build67 capped this at -1500 (-15.0 dB) only
-             to tame the OnePlus 9 Pro dax-default.xml. The stock TB-8703F
-             Audio Optimizer + Regulator tuning is now restored, and the codec
-             gain is unchanged (mixer_paths_mtp speaker RX1/RX2 = 72), so the
-             stock-equivalent end point is 0 dB. First flash keeps a -6.0 dB
-             safety margin; after a listening test this can be raised to
-             <point>100,0</point> to recover full stock loudness. -->
-        <point>100,-600</point>
+    <!-- Exact stock Android 6.0 Lenovo TB-8703F sSpeakerMediaVolumeCurve
+         reverse-engineered from libaudiopolicyenginedefault.so. Now that
+         double-Dolby (<postprocess> + session 0) is fixed and stock -320
+         (-20 dBFS) leveler targets + volume pregain sync are restored,
+         100% = 0.0 dB delivers full stock loudness without clipping. -->
+        <point>1,-5200</point>
+        <point>33,-3000</point>
+        <point>66,-1800</point>
+        <point>100,0</point>
     </reference>
     <reference name="DEFAULT_DEVICE_CATEGORY_EARPIECE_VOLUME_CURVE">
     <!--Default Volume Curve -->

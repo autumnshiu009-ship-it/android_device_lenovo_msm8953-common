@@ -260,9 +260,10 @@ PRODUCT_PACKAGES += \
     android.hardware.gatekeeper@1.0-impl:64 \
     android.hardware.gatekeeper@1.0-service
 
-# Dolby DAX3 engine + control service (UI embedded in Settings)
+# Dolby DAX3 engine + Material 3 app with live 20-band spectrum visualizer
 PRODUCT_PACKAGES += \
-    P8Dolby
+    P8Dolby \
+    default_permissions_org.p8.dolby
 
 # System performance profile Quick Settings tile + boot restore (UI embedded in Settings)
 PRODUCT_PACKAGES += \
@@ -504,7 +505,7 @@ WITH_DEXPREOPT_DEBUG_INFO := false
 USE_DEX2OAT_DEBUG := false
 PRODUCT_DEXPREOPT_SPEED_APPS += \
     SystemUI \
-    Launcher3QuickStep
+    Lawnchair
 
 # Tablet features
 PRODUCT_COPY_FILES += \

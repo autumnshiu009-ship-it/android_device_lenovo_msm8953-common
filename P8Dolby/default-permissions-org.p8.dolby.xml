@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<exceptions>
+    <!-- Pre-grant RECORD_AUDIO to privileged P8Dolby so android.media.audiofx.Visualizer(0)
+         renders the live 20-band audio spectrum immediately on first launch. -->
+    <exception package="org.p8.dolby">
+        <permission name="android.permission.RECORD_AUDIO" fixed="false" />
+    </exception>
+</exceptions>

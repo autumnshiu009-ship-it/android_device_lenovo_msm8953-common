@@ -256,7 +256,3 @@ service vendor.sensors.qti /vendor/bin/sensors.qti
     user system
     group system
     disabled
-
-on boot
-    # build63 P1: BPF JIT on by default; runtime A/B can write 0/1.
-    write /proc/sys/net/core/bpf_jit_enable 1
