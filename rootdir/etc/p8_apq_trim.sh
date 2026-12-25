@@ -15,12 +15,14 @@
 # Device info pages or SystemUI in on-device testing; ro.radio.noril=yes
 # (init_msm8953.cpp) additionally keeps RIL from being brought up.
 #
-# com.android.se (SecureElement) is intentionally left enabled for Keymaster/
-# DRM until it is validated on a flashed build.
+# com.android.se (SecureElement) only serves SIM/eSE OMAPI (ISecureElement/SIM1
+# via qcrild on LTE TB-8703N); Keymaster and Widevine DRM do not use it. On
+# Wi-Fi-only APQ8053 where qcrild is disabled, leaving com.android.se enabled
+# causes a 60s ANR loop waiting for ISecureElement/SIM1 (1440 ANRs/day).
 
 TAG=p8_apq_trim
-MARKER_KEY=p8_apq_trim_v2
-MARKER_FILE=/data/local/tmp/p8_apq_trim_v2
+MARKER_KEY=p8_apq_trim_v3
+MARKER_FILE=/data/local/tmp/p8_apq_trim_v3
 
 PACKAGES="
 com.qualcomm.qti.cne
@@ -32,6 +34,7 @@ com.android.ons
 com.android.stk
 com.android.phone
 com.android.imsserviceentitlement
+com.android.se
 "
 
 PATH=/system/bin:/system/xbin
