@@ -1,4 +1,9 @@
 <?xml version="1.0" encoding="utf-8"?>
 <config>
     <hidden-api-whitelisted-app package="app.lawnchair.nightly"/>
+    <!-- build99: Hide redundant Lawnchair drawer icon natively via SystemConfig;
+         all desktop settings live inside LineageOS Settings -> Home screen & desktop. -->
+    <component-override package="app.lawnchair.nightly">
+        <component class="app.lawnchair.LawnchairSettingsLauncher" enabled="false"/>
+    </component-override>
 </config>

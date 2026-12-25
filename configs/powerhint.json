@@ -38,12 +38,13 @@
       "Values": [
         "0",
         "2",
+        "4",
         "5",
         "6",
         "7",
         "8"
       ],
-      "DefaultIndex": 4,
+      "DefaultIndex": 5,
       "ResetOnInit": true
     },
     {
@@ -93,7 +94,7 @@
       "PowerHint": "INTERACTION",
       "Node": "GPUMinPwrLevel",
       "Duration": 0,
-      "Value": "5"
+      "Value": "2"
     },
     {
       "PowerHint": "LAUNCH",
@@ -117,13 +118,13 @@
       "PowerHint": "LAUNCH",
       "Node": "GPUMinPwrLevel",
       "Duration": 3000,
-      "Value": "5"
+      "Value": "2"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
       "Node": "GPUMinPwrLevel",
       "Duration": 0,
-      "Value": "5"
+      "Value": "2"
     },
     {
       "PowerHint": "EXPENSIVE_RENDERING",
@@ -165,7 +166,7 @@
       "PowerHint": "FIXED_PERFORMANCE",
       "Node": "GPUMinPwrLevel",
       "Duration": 0,
-      "Value": "5"
+      "Value": "2"
     },
     {
       "PowerHint": "FIXED_PERFORMANCE",
@@ -261,7 +262,7 @@
       "PowerHint": "DISPLAY_UPDATE_IMMINENT",
       "Node": "GPUMinPwrLevel",
       "Duration": 80,
-      "Value": "5"
+      "Value": "2"
     },
     {
       "PowerHint": "CAMERA_LAUNCH",

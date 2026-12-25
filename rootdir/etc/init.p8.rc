@@ -98,6 +98,8 @@ on property:sys.boot_completed=1
     write /proc/sys/vm/dirty_bytes 67108864
     write /proc/sys/vm/dirty_writeback_centisecs 300
     write /proc/sys/vm/dirty_expire_centisecs 1500
+    # build99: GPU input boost 650 MHz / 450 ms is compiled into kernel tb8703n_defconfig
+    # (writing /sys/module/devfreq_boost/parameters/* from init triggers sysfs SELinux AVC).
     start p8-preinstall
     start p8-perf
     # Replaced / removed QTI daemons stay stopped on all variants.
