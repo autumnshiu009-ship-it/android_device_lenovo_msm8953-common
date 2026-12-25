@@ -143,10 +143,15 @@ debug.sf.disable_client_composition_cache=0
 # sustain full-screen GPU composition and SF GPU backpressure throttles apps to
 # 45fps (90/2).
 debug.sf.force_client_composition=0
-# Calibrated Android 15 WorkDuration values (nanoseconds): keep earlyGl total
-# (8.5 + 6.5 = 15.0 ms) strictly within one 60 Hz VSYNC (16.67 ms) to avoid
-# 2-VSYNC (33.3 ms) touch-to-photon lag during gestures/shade/rounded corners.
-debug.sf.use_phase_offsets_as_durations=1
+# build98: WorkDuration (enabled since build92) starved both the app and SF
+# phase budgets on Adreno 506: the 8.5 ms app budget and 4.5/5.5/6.5 ms SF
+# budgets caused Launcher drawer / Recents to miss VSYNC heavily at both 60 and
+# 90 Hz, and at 90 Hz app+SF (13-15 ms) even wrapped past one 11.11 ms VSYNC.
+# Empirically A/B tested on TB-8703F: switching back to AOSP PhaseOffsets
+# (app 16.67 ms @60Hz / 21.22 ms @90Hz, SF 15.67 ms @60Hz / 10.11 ms @90Hz)
+# cut janky frames and SF missed frames roughly in half. Keep the WorkDuration
+# values below only for reference/experiments; set the flag back to 1 to test.
+debug.sf.use_phase_offsets_as_durations=0
 debug.sf.late.sf.duration=4500000
 debug.sf.late.app.duration=8500000
 debug.sf.early.sf.duration=5500000
