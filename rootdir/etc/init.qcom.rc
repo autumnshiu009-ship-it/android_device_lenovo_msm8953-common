@@ -296,7 +296,9 @@ service vendor.qcom-post-boot /vendor/bin/init.qcom.post_boot.sh
 
 on property:sys.boot_completed=1
     start vendor.qcom-post-boot
-    start vendor.camera-provider-2-4
+    # build100: camera.provider@2.4-service-lazy starts on demand via
+    # hwservicemanager instead of unconditionally at boot, keeping
+    # mm-qcamera-daemon stopped (~43 MB RAM saved) until camera is opened.
 
 on property:vendor.post_boot.parsed=1
     setprop vendor.powerhal.init 1

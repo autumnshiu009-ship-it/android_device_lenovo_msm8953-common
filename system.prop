@@ -16,6 +16,9 @@ camera.display.umax=1920x1080
 camera.lowpower.record.enable=1
 vidc.enc.dcvs.extra-buff-count=2
 persist.camera.perflock.enable=0
+# build100: enable lazy camera HAL lifecycle so camera.provider@2.4 and
+# mm-qcamera-daemon stay stopped (~43 MB RAM saved) until camera is opened.
+ro.camera.enableLazyHal=true
 
 # Charger
 ro.charger.disable_init_blank=true
@@ -55,6 +58,10 @@ pm.dexopt.bg-dexopt=speed-profile
 pm.dexopt.first-boot=verify
 pm.dexopt.boot-after-ota=verify
 pm.dexopt.boot-after-mainline-update=verify
+# build100 A/B: keep ART USAP pool disabled (AOSP Android 15 default); live A/B
+# showed USAP saved only ~7 ms on Via cold start (AOT speed provided 98% of the
+# gain) while costing ~29 MB PSS (usap32x2 + usap64x2) and triggering per-app
+# FinalizerDaemon SELinux getopt AVCs on /dev/socket/usap_pool_primary.
 
 # Display
 debug.enable.sglscale=1
@@ -87,6 +94,11 @@ vendor.hw.fm.init=0
 
 # Logs
 persist.log.tag.OpenGLRenderer=S
+persist.log.tag.WindowManagerShell=W
+persist.log.tag.ShellDesktopMode=W
+persist.log.tag.ShellRecents=W
+persist.log.tag.WindowManager=I
+persist.log.tag.BackgroundInstallControlService=W
 
 # Media
 av.debug.disable.pers.cache=1

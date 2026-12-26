@@ -44,7 +44,7 @@
         "7",
         "8"
       ],
-      "DefaultIndex": 5,
+      "DefaultIndex": 4,
       "ResetOnInit": true
     },
     {
@@ -259,22 +259,10 @@
       "Value": "1"
     },
     {
-      "PowerHint": "DISPLAY_UPDATE_IMMINENT",
-      "Node": "GPUMinPwrLevel",
-      "Duration": 80,
-      "Value": "2"
-    },
-    {
       "PowerHint": "CAMERA_LAUNCH",
       "Node": "CPUMinFreq",
       "Duration": 3000,
       "Value": "2208000"
-    },
-    {
-      "PowerHint": "CAMERA_LAUNCH",
-      "Node": "GPUMinPwrLevel",
-      "Duration": 3000,
-      "Value": "5"
     },
     {
       "PowerHint": "CAMERA_LAUNCH",

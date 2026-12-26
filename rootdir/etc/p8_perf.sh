@@ -25,8 +25,8 @@
 #         the log line records it and the manual command in the report is used.
 
 TAG=p8_perf
-MARKER_KEY=p8_perf_done_v6
-MARKER_FILE=/data/local/tmp/p8_perf_done_v6
+MARKER_KEY=p8_perf_done_v7
+MARKER_FILE=/data/local/tmp/p8_perf_done_v7
 
 PATH=/system/bin:/system/xbin
 export PATH
@@ -87,14 +87,30 @@ else
     /system/bin/cmd device_config put activity_manager_native_boot use_freezer true \
         >/dev/null 2>&1 || true
     # Enable CachedAppOptimizer active compaction (MADV_COLD/PAGEOUT through
-    # process_madvise). Default is true, but pin it explicitly when shell is
-    # allowed to write DeviceConfig.
+    # process_madvise). Raise full-compaction RSS/throttle thresholds (build100)
+    # so tiny cached processes (<24 MB, ~3-4% yield) stop burning 20-29 ms/MB
+    # of A53 CPU and causing early ZRAM churn while heavy apps still compact.
     /system/bin/cmd device_config put activity_manager use_compaction true \
         >/dev/null 2>&1 || log_msg "device_config use_compaction write failed"
+    /system/bin/cmd device_config put activity_manager compact_full_rss_throttle_kb 24576 \
+        >/dev/null 2>&1 || true
+    /system/bin/cmd device_config put activity_manager compact_full_delta_rss_throttle_kb 12288 \
+        >/dev/null 2>&1 || true
+    /system/bin/cmd device_config put activity_manager compact_throttle_1 10000 \
+        >/dev/null 2>&1 || true
+    /system/bin/cmd device_config put activity_manager compact_throttle_2 20000 \
+        >/dev/null 2>&1 || true
+    /system/bin/cmd device_config put activity_manager compact_throttle_4 30000 \
+        >/dev/null 2>&1 || true
 
-    # B60-06: dex2oat Via once.
-    /system/bin/pm compile -m speed -f mark.via >/dev/null 2>&1 \
-        || log_msg "pm compile mark.via failed (shell permission?)"
+    # build100: one-shot disable unused background backup/diagnostics packages
+    # (~31 MB resident RAM + warning spam on 3 GB tablet; non-destructive,
+    # user can re-enable anytime with `pm enable`).
+    for bloat_pkg in com.stevesoltys.seedvault com.android.devicediagnostics; do
+        if /system/bin/pm disable-user --user 0 "$bloat_pkg" >/dev/null 2>&1; then
+            log_msg "disabled background package $bloat_pkg"
+        fi
+    done
 
     settings_rc=0
     /system/bin/settings put --user 0 global "$MARKER_KEY" 1 || settings_rc=1
@@ -103,26 +119,44 @@ else
     log_msg "performance defaults applied (settings=$settings_rc file=$file_rc)"
 fi
 
-# build99: Guard Lawnchair AOT speed compilation across OTA / odrefresh updates.
-# Redundant LawnchairSettingsLauncher drawer icon is now hidden natively via
-# SystemConfig <component-override> in /product/etc/sysconfig/.
-# When odrefresh regenerates boot.art in /data/misc/apexdata, the preopted
-# /system/product/priv-app/Lawnchair/oat/arm64/Lawnchair.odex becomes stale and
-# ART silently falls back to verify (interpreter/JIT). Verify on each boot and
-# recompile to speed in /data/dalvik-cache only when not already status=speed.
-aot_status=$(/system/bin/dumpsys package app.lawnchair.nightly 2>/dev/null \
-    | /system/bin/grep -A 4 "Dexopt state:" \
-    | /system/bin/sed -n 's/.*\[status=\([^]]*\)\].*/\1/p' | /system/bin/head -n 1)
-if [ "$aot_status" != "speed" ]; then
-    log_msg "Lawnchair dexopt status=${aot_status:-unknown}; compiling with -m speed -f"
-    if /system/bin/pm compile -m speed -f app.lawnchair.nightly >/dev/null 2>&1; then
-        aot_status="speed"
-        log_msg "Lawnchair compiled to speed"
-    else
-        log_msg "pm compile -m speed -f app.lawnchair.nightly failed"
+# build99/build100: Guard core hot-path system apps with AOT `speed` compilation
+# across OTA / odrefresh updates. When odrefresh regenerates boot.art in
+# /data/misc/apexdata, preopted /system/*/*.odex files become stale and ART
+# silently falls back to verify (interpreter/JIT), causing severe SystemUI
+# shade/WMShell jank and 2x slower Settings/Via cold launches. Verify on each
+# boot and recompile to speed in /data/dalvik-cache only when not already speed.
+CORE_SPEED_PKGS="
+app.lawnchair.nightly
+com.android.systemui
+com.android.settings
+mark.via
+com.google.android.inputmethod.pinyin
+org.lineageos.aperture
+com.android.documentsui
+org.p8.performance
+"
+launcher_aot_status="unknown"
+for pkg in $CORE_SPEED_PKGS; do
+    pkg_status=$(/system/bin/dumpsys package "$pkg" 2>/dev/null \
+        | /system/bin/grep -A 4 "Dexopt state:" \
+        | /system/bin/sed -n 's/.*\[status=\([^]]*\)\].*/\1/p' | /system/bin/head -n 1)
+    if [ -z "$pkg_status" ]; then
+        continue
     fi
-fi
-/system/bin/settings put --user 0 global p8_launcher_aot_status "${aot_status:-unknown}" \
+    if [ "$pkg_status" != "speed" ]; then
+        log_msg "$pkg dexopt status=${pkg_status}; compiling with -m speed -f"
+        if /system/bin/pm compile -m speed -f "$pkg" >/dev/null 2>&1; then
+            pkg_status="speed"
+            log_msg "$pkg compiled to speed"
+        else
+            log_msg "pm compile -m speed -f $pkg failed"
+        fi
+    fi
+    if [ "$pkg" = "app.lawnchair.nightly" ]; then
+        launcher_aot_status="$pkg_status"
+    fi
+done
+/system/bin/settings put --user 0 global p8_launcher_aot_status "${launcher_aot_status:-unknown}" \
     >/dev/null 2>&1 || true
 
 exit 0

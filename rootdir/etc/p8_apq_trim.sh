@@ -21,8 +21,8 @@
 # causes a 60s ANR loop waiting for ISecureElement/SIM1 (1440 ANRs/day).
 
 TAG=p8_apq_trim
-MARKER_KEY=p8_apq_trim_v3
-MARKER_FILE=/data/local/tmp/p8_apq_trim_v3
+MARKER_KEY=p8_apq_trim_v4
+MARKER_FILE=/data/local/tmp/p8_apq_trim_v4
 
 PACKAGES="
 com.qualcomm.qti.cne
@@ -35,6 +35,13 @@ com.android.stk
 com.android.phone
 com.android.imsserviceentitlement
 com.android.se
+com.android.cellbroadcastreceiver.module
+com.android.cellbroadcastreceiver
+com.android.cellbroadcastservice
+com.android.carrierconfig
+com.android.carrierdefaultapp
+com.android.simappdialog
+com.android.emergency
 "
 
 PATH=/system/bin:/system/xbin
